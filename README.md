@@ -128,7 +128,7 @@ npm start
 - `.github/workflows/pages.yml`: 自動テストと手動実行時のみのGitHub Pages公開
 - `server.mjs`: ローカル確認用サーバー
 
-第三者ライブラリの表示・ライセンスは `dist/THIRD_PARTY.txt` と `dist/vendor/LICENSE` に収録しています。LEGO公式アプリではありません。本プロジェクト独自コードの再利用ライセンスは、現時点では設定していません。
+第三者ライブラリの表示・ライセンスは `dist/THIRD_PARTY.txt` と `dist/vendor/LICENSE` に収録しています。LEGO公式アプリではありません。独自コードは[教育目的の利用ライセンス](LICENSE.txt)に従います。
 
 
 v0.19.1：新しい停止ブロックはブレーキ・惰性・保持を直接選択（初期値ブレーキ）。旧作品の停止設定と動作は維持します。
@@ -200,3 +200,10 @@ Finite steering and separate-speed angle/time moves now use the shared trapezoid
 `targets/eblrt-web/`に今回の公開Web版ソース、`targets/eblrt-windows/`に更新ZIP内のアプリソースを収録しています。独立したEBL-RTリポジトリが接続されていないため、このリポジトリで対象別に管理します。SDK・コンパイラ・Electron本体・インストール済み依存パッケージ・分割ダウンロードは収録しません。Windowsアプリは[公式配布先](https://ev3rt-block-lab-private.davinichi-9576.chatgpt.site/evaluation.html#windows)の一式／更新ZIPを使ってください。収録コードだけでWindows配布一式を再現できるとするものではありません。
 
 元ソースとファイル照合情報は[記録](docs/numeric-input-source-provenance.json)を参照してください。EBL321件・EBL-RT419件（各1件の外部参照試験をスキップ）、Windows配布編集処理82件の試験が成功しました。Windows固有の転送対象切替を含む2つのWeb用試験はWindows抽出試験の対象から除外しました。実機転送・走行とWindowsネイティブ画面の実起動は今回未確認です。
+
+
+## 利用ライセンス・免責（2026-11-29）
+
+教育目的（有料授業・研修を含む）の利用条件を定め、機器損傷・データ消失等の免責を追加しました。故意・重大な過失、消費者契約法上の消費者契約に該当する場合、その他法令上免責できない場合は免責対象外です。第三者ライセンス・過去の許諾は変更しません。実行処理の変更はありません。
+
+[全文（日本語・English）](LICENSE.txt)
