@@ -8,7 +8,7 @@
 <h2>補助アプリは2種類から選べます</h2>
 <p>Web版でコンパイルするための補助アプリです。Cygwin版・WSL版のどちらか一方を選んでください。</p>
 <div class="companion-options">
-<article><h3>Cygwin版の補助アプリ</h3><p>WindowsにCygwin・Node.js・ARM GCCを準備して使います。既存のCygwin環境を使う方に。</p><p>開始：<code>start-ev3rt.cmd</code><br>終了：起動画面でCtrl＋C</p><a class="companion-download" href="EV3RT-Bridge-Windows.zip?v=c-view1" download>Cygwin版ZIPをダウンロード（約26 MB）</a><a href="ev3rt-setup.html#tools">Cygwin版の準備・使い方</a></article>
+<article><h3>Cygwin版の補助アプリ</h3><p>WindowsにCygwin・Node.js・ARM GCCを準備して使います。既存のCygwin環境を使う方に。</p><p>開始：<code>start-ev3rt.cmd</code><br>終了：起動画面でCtrl＋C</p><a class="companion-download" href="https://ev3rt-block-lab-private.davinichi-9576.chatgpt.site/EV3RT-Bridge-Windows.zip?v=c-view1" download>Cygwin版ZIPをダウンロード（約26 MB）</a><a href="ev3rt-setup.html#tools">Cygwin版の準備・使い方</a></article>
 <article><h3>WSL版の補助アプリ</h3><p>WSL containersに必要なツールをまとめたイメージを読み込みます。Cygwinの準備は不要です。WSLの導入・更新が必要です。</p><p>開始：<code>Start.cmd</code><br>終了：<code>Stop.cmd</code></p><a class="companion-download" href="https://eblrt-windows-download.davinichi-9576.chatgpt.site/EBLRT-WSL-20261202.zip">WSL版ZIPをダウンロード（約342 MB）</a><a href="wsl-containers.html">WSL版の準備・使い方</a></article>
 </div><p class="companion-note">2種類を同時に起動しないでください。サイト側での切り替え設定は不要です。使う方を起動して「補助アプリに接続」を押します。</p>
 <p class="companion-note">Windowsアプリ版には補助機能を内蔵しています。外部の補助アプリを追加で起動する必要はありません。</p></div><p>下の「2 PCのツール」から「4 補助アプリ」はCygwin版の手順です。WSL版は上の専用手順をご覧ください。</p></section>
@@ -23,7 +23,7 @@
 perl --version
 gcc --version
 which make perl gcc</pre><p class="small">ここでのgccはPC用です。ARM用は <code>arm-none-eabi-gcc --version</code> で別に確認します。Chromebook単独でこのWindows補助アプリを実行する構成には対応していません。</p></section>
-<section id="paths"><h2>3. Cygwin版：展開と配置先の設定</h2><a class="action" href="EV3RT-Bridge-Windows.zip?v=c-view1" download>Cygwin版の補助アプリZIPをダウンロード（約26 MB）</a><ol><li>ZIPを「すべて展開」し、フォルダー全体を <code>C:\EV3RT\EV3RT-Bridge-Windows</code> など、空白・日本語を含まない場所へ配置します。</li><li><code>start-ev3rt.cmd</code> と <code>bridge</code>、<code>dist</code>、<code>runtime</code> が同じフォルダーにあることを確認します。cmdだけをコピーしても動きません。</li><li>Cygwin・ARM GCCの配置先が既定と異なる場合だけ、補助アプリ直下に <code>bridge.config.json</code> を作ります。</li></ol><p>例：ARM GCCを <code>C:\EV3RT\gcc54</code> へ置いた場合。compilerBinにはexeではなくbinフォルダーを指定します。</p><pre>{
+<section id="paths"><h2>3. Cygwin版：展開と配置先の設定</h2><a class="action" href="https://ev3rt-block-lab-private.davinichi-9576.chatgpt.site/EV3RT-Bridge-Windows.zip?v=c-view1" download>Cygwin版の補助アプリZIPをダウンロード（約26 MB）</a><ol><li>ZIPを「すべて展開」し、フォルダー全体を <code>C:\EV3RT\EV3RT-Bridge-Windows</code> など、空白・日本語を含まない場所へ配置します。</li><li><code>start-ev3rt.cmd</code> と <code>bridge</code>、<code>dist</code>、<code>runtime</code> が同じフォルダーにあることを確認します。cmdだけをコピーしても動きません。</li><li>Cygwin・ARM GCCの配置先が既定と異なる場合だけ、補助アプリ直下に <code>bridge.config.json</code> を作ります。</li></ol><p>例：ARM GCCを <code>C:\EV3RT\gcc54</code> へ置いた場合。compilerBinにはexeではなくbinフォルダーを指定します。</p><pre>{
   "bashPath": "C:/cygwin64/bin/bash.exe",
   "compilerBin": "C:/EV3RT/gcc54/bin"
 }</pre><p>既定のARM GCC配置先は <code>C:/Program Files (x86)/GNU Tools ARM Embedded/5.4 2016q3/bin</code> です。同梱SDKとRubyの場所は自動設定します。設定ファイルの末尾を <code>.json.txt</code> にしないでください。</p></section>
