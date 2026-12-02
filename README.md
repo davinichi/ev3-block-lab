@@ -1,3 +1,15 @@
+## EBL-RTの現行案内（2026年12月2日）
+
+公開Web版 **0.34.6-ev3rt.1**／Windowsアプリ版 **0.3.6 / c-view1**／補助アプリ **機能版14 / 2026-12-01-sensor-ready1**／公式EV3RT **1.2**。
+
+Web版はEV3RT専用のコンパイル・転送画面です。ブロック編集と.ev3lab作品形式はEBLと共通です。Web用補助アプリはCygwin版とWSL版の2種類です。Windowsアプリ版は外部補助アプリを起動しません。
+
+[EBL-RTの現行資料](docs/EBLRT-CURRENT.md) ／ [公開サイト](https://ev3rt-block-lab-private.davinichi-9576.chatgpt.site/) ／ [補助アプリ2種類のダウンロード](https://ev3rt-block-lab-private.davinichi-9576.chatgpt.site/companion-downloads.html)
+
+今回のGitHub更新は資料の整合修正です。`targets/eblrt-web/package.json`の収録ソースは **0.34.4-ev3rt.1** のままで、公開版0.34.6へソース一式を同期したものではありません。現在の画面を使う場合は公開サイトをご利用ください。通常版EBLのソースと資料は変更していません。
+
+---
+
 EBL Web版はv0.26.0へ更新しました。[SBLとの相互読み込み・元作品の保持](docs/project-interop-20261128.md)。EBL-RT Web版・Windows版は今回の対象外です。
 
 数値入力欄の全角数字・マイナス・小数点を半角へ自動変換し、「半角に直しました」と約4秒表示します。[変更内容・検証](docs/numeric-input-20261127.md)。
@@ -207,3 +219,4 @@ Finite steering and separate-speed angle/time moves now use the shared trapezoid
 教育目的（有料授業・研修を含む）の利用条件を定め、機器損傷・データ消失等の免責を追加しました。故意・重大な過失、消費者契約法上の消費者契約に該当する場合、その他法令上免責できない場合は免責対象外です。第三者ライセンス・過去の許諾は変更しません。実行処理の変更はありません。
 
 [全文（日本語・English）](LICENSE.txt)
+

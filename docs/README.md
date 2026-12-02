@@ -1,3 +1,5 @@
+> EBL-RTについては2026年12月2日改訂の[現行案内](EBLRT-CURRENT.md)を参照してください。公開Web 0.34.6／Windows 0.3.6／補助アプリ14（Cygwin版・WSL版）／公式EV3RT 1.2。以下のEBL-RTの版番号と試験範囲は各記載日時点の記録です。EBL・SBLの記載は今回の修正対象外です。
+
 [v0.26.0 共通作品読み込み追補付きマニュアル](manual-v0.26.0/README.md) ／ [操作・互換性・検証範囲](project-interop-20261128.md)
 
 # EV3 Block Lab マニュアル
@@ -56,3 +58,4 @@ The language selector also switches manual links. User-entered names remain unch
 - [v0.20.0 画面表示ガイド](manual-v0.20.0/EV3-Block-Lab-画面表示ガイド-v0.20.0.html)
 - [v0.19.0 モーター追加機能](manual-v0.19.0/README.md)
 - [v0.18.0 並行処理・イベント・メッセージ](manual-v0.18.0/README.md)
+

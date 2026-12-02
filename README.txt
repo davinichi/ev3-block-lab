@@ -1,3 +1,15 @@
+## EBL-RTの現行案内（2026年12月2日）
+
+公開Web版 0.34.6-ev3rt.1／Windowsアプリ版 0.3.6 / c-view1／補助アプリ 機能版14 / 2026-12-01-sensor-ready1／公式EV3RT 1.2。
+
+Web版はEV3RT専用のコンパイル・転送画面です。ブロック編集と.ev3lab作品形式はEBLと共通です。Web用補助アプリはCygwin版とWSL版の2種類です。Windowsアプリ版は外部補助アプリを起動しません。
+
+EBL-RTの現行資料：docs/EBLRT-CURRENT.md ／ 公開サイト：https://ev3rt-block-lab-private.davinichi-9576.chatgpt.site/ ／ 補助アプリ2種類のダウンロード：https://ev3rt-block-lab-private.davinichi-9576.chatgpt.site/companion-downloads.html
+
+今回のGitHub更新は資料の整合修正です。`targets/eblrt-web/package.json`の収録ソースは 0.34.4-ev3rt.1 のままで、公開版0.34.6へソース一式を同期したものではありません。現在の画面を使う場合は公開サイトをご利用ください。通常版EBLのソースと資料は変更していません。
+
+---
+
 EV3 Block Lab — 試作版 0.1.6
 
 0.1.6の変更：停止時刻の診断（停止差は未解決）
@@ -153,3 +165,4 @@ dist/v019-guide.html と docs/manual-v0.19.0/README.md に使い方と制限を�
 
 利用ライセンス（2026-11-29）
 独自コードは Block Lab Educational Use License 1.0 により教育目的（有料の授業・研修を含む）で利用できます。アプリ自体の販売・教育以外の商用利用は別途許可が必要です。機器損傷・データ消失等の免責と、故意・重大な過失、消費者契約法が適用される場合等の例外を明記しています。全文は LICENSE.txt を参照してください。第三者ライセンスは維持します。
+

@@ -1,0 +1,7 @@
+# C source viewer — 2026-12-02
+
+The header View C code toggle opens a read-only source viewer alongside Blockly. The default is app.c; learners can choose independent My Block/runtime C and header/configuration files. Changes are debounced at 150ms. Generation uses the same exportEV3RT path and actual motor settings as compilation. Generation failures clear stale source and disable file selection; hidden panes do no generation. No bridge, compilation, transfer or hardware action is triggered by the viewer.
+
+A draggable/keyboard separator adjusts widths. At less than 760px of editor width the panels stack. C source uses textContent/data-user-content so user names, source content and Japanese learning comments are not translated or executed.
+
+Validation: 433 existing tests, 432 pass, 0 fail, 1 hardware-only skipped. Nine jsdom source-view scenarios pass: exact export, file choice, live update, stale-source clearing, recovery, hidden behavior, language, keyboard resize and preserved procedure data. Browser UI checks cover file switching, error recovery, separator keyboard, visibility and language. The actual Windows full ZIP was unpacked and its UI checked in a browser; this is not a fresh native Electron startup test. No EV3 behavior changed or was tested for this UI update. Current sensor-ready1 and language-switch1 are retained in complete/update/helper ZIPs. Complete ZIP parts and SHA256 are verified before publication.

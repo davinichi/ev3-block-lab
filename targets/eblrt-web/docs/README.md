@@ -1,3 +1,11 @@
+# EBL-RTの現行資料（2026年12月2日）
+
+[現行版の対応表](CURRENT-DOCUMENTATION.md)と[利用ガイド](ev3rt-workbench.md)を参照してください。Web 0.34.6-ev3rt.1／Windows 0.3.6／補助アプリ14。Cygwin版・WSL版の2種類を案内しています。
+
+以下のEBL共通マニュアルと旧版の目次は、記載された版の資料です。
+
+---
+
 # 現行資料の対応表
 
 [2026年11月15日改訂の一覧](CURRENT-DOCUMENTATION.md)を先に参照してください。

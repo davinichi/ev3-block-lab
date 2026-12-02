@@ -1,48 +1,37 @@
 {
-  "documentationRevision": "2026-11-24",
-  "ebl": {
-    "application": "0.25.7",
-    "sourceCommit": "a45a770dedeb7eab96b8d5acc699695693d0e09f",
-    "publicSiteDeployment": "succeeded; version 80; 2026-11-24"
-  },
+  "documentationRevision": "2026-12-02",
   "eblrt": {
-    "application": "0.34.3-ev3rt.1",
-    "siteBaseline": "48467411cb287f76bb465d246e8b604655ca48ea",
-    "bridgeFeature": 13,
-    "bridgeBuild": "2026-11-13-pid-motor1",
-    "windowsApplication": "0.3.6"
+    "application": "0.34.6-ev3rt.1",
+    "bridgeFeature": 14,
+    "bridgeBuild": "2026-12-01-sensor-ready1",
+    "bridgeVariants": [
+      "Cygwin",
+      "WSL containers"
+    ],
+    "windowsApplication": "0.3.6",
+    "windowsBuild": "2026-12-02-c-view1",
+    "wslImage": "eblrt-wsl:20261202",
+    "guide": "manual/EBLRT-Guide-v0.34.6.html",
+    "rtOnlyConnectionUI": true,
+    "projectFormat": {
+      "format": "ev3-block-lab",
+      "version": 1
+    }
   },
-  "os": "No OS binary redistribution added. OS build, patching and licensing review are separate.",
-  "studentGuide": {
-    "revision": 6,
-    "date": "2026-11-15",
-    "format": "dynamic loader",
-    "pages": 18
+  "os": {
+    "recommended": "official EV3RT 1.2",
+    "oldSvcPatchRequired": false
   },
-  "commonEditorUpdate": {
-    "sblBaseline": "0.9.4–0.9.10",
-    "date": "2026-11-24",
-    "note": "common-editor-update.html",
-    "physicalHardwareTested": false
+  "verification": {
+    "wslTonePanRunAndRerun": "user confirmed 2026-12-02",
+    "sensorReadyHardware": "pending",
+    "rtOnlyRegression": {
+      "tests": 433,
+      "passed": 432,
+      "skipped": 1,
+      "failed": 0
+    }
   },
-  "windowsEditorUpdate": {
-    "date": "2026-11-24",
-    "testsPassed": 253,
-    "testsFailed": 0,
-    "hardwareTested": false,
-    "fullNativeEditorObserved": false
-  },
-  "classroomUI": {
-    "revision": "2026-11-25",
-    "sblBaseline": "0.10.1",
-    "guide": "classroom-ui-guide.html",
-    "hardwareTested": false
-  },
-  "numericInput": {
-    "revision": "2026-11-27-fullwidth1",
-    "message": "半角に直しました",
-    "ime": "after composition",
-    "namesAndText": "unchanged",
-    "hardwareTested": false
-  }
+  "historicalDocuments": "Versioned older manuals, dated OS build exercises and past test records are archived; their version numbers are not current requirements.",
+  "githubSourceSnapshot": "0.34.4-ev3rt.1; documentation update only"
 }
