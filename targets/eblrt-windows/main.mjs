@@ -37,7 +37,7 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
  void app.whenReady().then(async()=>{trace('ready');
  try{
   protocol.handle('eblrt',async request=>{
-   try{const file=safeFile(request.url),body=await readFile(file);return new Response(body,{headers:{'Content-Type':mime[path.extname(file)]??'application/octet-stream','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'"}});}
+   try{const file=safeFile(request.url),body=await readFile(file);return new Response(body,{headers:{'Content-Type':mime[path.extname(file)]??'application/octet-stream','Content-Security-Policy':"default-src 'self'; script-src 'self' 'sha256-z7NY+IT79JBEk0325l0eLQIqS/dCFA8aqXtw7w+Z66U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'"}});}
    catch{return new Response('Not found',{status:404});}
   });
   const preparation=new BrowserWindow({width:650,height:400,resizable:false,title:'EBL-RT Windows 0.3.6 初回準備',webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true,preload:path.join(root,'setup-progress.cjs')}});

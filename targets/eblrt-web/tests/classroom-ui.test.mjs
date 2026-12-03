@@ -8,7 +8,7 @@ test('language selection is always available before transfer, outside teaching t
  assert.equal((html.match(/id="uiLanguage"/g)||[]).length,1);
  assert.ok(header.indexOf('id="uiLanguage"')<header.indexOf('id="toggleConnectionPanel"'));
  assert.ok(header.indexOf('id="uiLanguage"')<header.indexOf('id="fileMenu"'));
- assert.match(header,/<span>言語<\/span>/);
+ assert.match(header,/<span id="uiLanguageLabel" data-user-content>Language<\/span>/);
 });
 import {renderConnectionBadge} from '../dist/classroom-ui.js';
 test('connection feedback recovers from cancellation, connection and disconnection without stale icons',()=>{

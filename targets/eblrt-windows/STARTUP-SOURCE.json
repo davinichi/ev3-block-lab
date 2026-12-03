@@ -1,0 +1,6 @@
+{
+  "revision": "2026-12-03-startup1",
+  "source": "Windows 0.3.6 loop-speed1 plus startup1 patch",
+  "release": "bf024973c169e8c93494f844",
+  "binaryDownloads": "Get full and update ZIPs from the public evaluation page; runtime binaries and user-data are not included in source."
+}

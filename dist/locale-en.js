@@ -473,3 +473,30 @@ Object.assign(catalog.text,{'ヒント・お知らせ':'Hints and messages','ブ
 Object.assign(catalog.text,{'半角に直しました':'Converted to half-width characters'});
 
 Object.assign(catalog.text,{'数値入力の全角・半角':'Full-width numeric input'});
+
+// 本体名の読取・変更画面。利用者が付けた名前はそのまま保持する。
+Object.assign(catalog.text,{
+ "EV3本体の設定": "EV3 brick settings",
+ "EV3本体の名前を変更": "Change EV3 brick name",
+ "接続中のEV3本体の名前を変更します。プログラムを停止してから操作してください。": "Change the name of the connected EV3 brick. Stop its program before continuing.",
+ "現在の名前：": "Current name:",
+ "現在の名前を読む": "Read current name",
+ "新しい本体の名前": "New brick name",
+ "半角英数字・「-」「_」で1〜12文字。プロジェクト名・プログラム名とは別の、本体を見分けるための名前です。": "Use 1–12 ASCII letters, digits, hyphens or underscores. This identifies the brick and is separate from project and program names.",
+ "Bluetoothの機器一覧に古い名前が残る場合があります。再接続時は本体の名前と接続先を確認してください。": "Bluetooth device lists may retain the old name. Check the brick name and connection target when reconnecting.",
+ "EV3を接続して「現在の名前を読む」を押してください。": "Connect EV3 and press Read current name.",
+ "本体の名前を変更": "Change brick name",
+ "「現在の名前を読む」で接続先を確認してから変更してください。": "Press Read current name to check the connected brick before renaming it.",
+ "本体の名前を読み取っています…": "Reading brick name…",
+ "接続中の本体を確認し、新しい名前を入力してください。": "Check the connected brick and enter its new name.",
+ "本体の名前を変更しています…": "Changing brick name…",
+ "本体の名前を変更し、読み直して確認しました。": "Brick name changed and verified by reading it back.",
+ "EV3を接続してください。": "Connect EV3.",
+ "本体の名前を最後まで読み取れませんでした。EV3本体で名前を確認してください。": "The full brick name could not be read. Check it on the EV3 brick.",
+ "本体の名前は半角英数字・「-」「_」で1〜12文字にしてください。": "Use 1–12 ASCII letters, digits, hyphens or underscores for the brick name.",
+ "本体の名前が一致しません。": "The brick name does not match.",
+ "名前の変更を確認できませんでした。「現在の名前を読む」またはEV3本体で確認してください。": "The name change could not be confirmed. Use Read current name or check the EV3 brick.",
+ "本体名変更": "Brick renamed"
+});
+
+Object.assign(catalog.text,{'起動・再読み込みの手引き':'Startup and recovery guide','起動の手引き（PDF）':'Startup guide (PDF)'});

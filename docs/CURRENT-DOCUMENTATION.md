@@ -1,3 +1,13 @@
+## 現行版と起動処理の更新（2026年12月3日）
+
+**EBL Web 0.26.2／EBL-RT Web 0.34.8-ev3rt.1／Windows 0.3.6・startup1**。Web版とWindows版のソースを各対象フォルダーへ同期しました。以下の古い日付の版番号や「資料のみ更新」の記述は、その時点の履歴です。
+
+必要なファイルを同じ内容版で読み込み、失敗時は再読み込みを案内します。元の自動保存をサンプルで上書きせず、.ev3labとして取り出せます。[仕様・検証と注意](startup-20261203.md) ／ [EBL](https://ev3-block-lab-prototype.davinichi-9576.chatgpt.site/) ／ [EBL-RT・Windows配布](https://ev3rt-block-lab-private.davinichi-9576.chatgpt.site/evaluation.html#windows)。
+
+EBL 336件・RT Web 444件・Windows起動／初回準備13件の自動試験が成功しています。Windowsネイティブ起動はこの環境でapp.whenReady前に終了したため未確認です。Windows用の画面は模擬preloadで確認しました。学校のChromebookの自動シャットダウン後とEV3本体への転送は追加確認が必要です。
+
+---
+
 > EBL-RTについては2026年12月2日改訂の[現行案内](EBLRT-CURRENT.md)を参照してください。公開Web 0.34.6／Windows 0.3.6／補助アプリ14（Cygwin版・WSL版）／公式EV3RT 1.2。以下のEBL-RTの版番号と試験範囲は各記載日時点の記録です。EBL・SBLの記載は今回の修正対象外です。
 
 # 現行ドキュメントの案内

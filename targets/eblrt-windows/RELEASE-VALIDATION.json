@@ -1,25 +1,18 @@
 {
   "version": "0.3.6",
-  "editor": "0.34.3-ev3rt.1",
+  "editor": "0.34.8-ev3rt.1",
+  "revision": "2026-12-03-startup1",
   "automatedTests": {
-    "passed": 253,
-    "failed": 0,
-    "skipped": 1
+    "passed": 13,
+    "failed": 0
   },
-  "compiler": "Bundled ARM compiler built BundledSound successfully, 78380 bytes",
-  "unchanged": [
-    "motor runtime",
-    "PID",
-    "desktop service",
-    "compiler and SDK",
-    "transfer notification audio"
-  ],
-  "startup": "Managed command launch failed before JavaScript because of execution-context folder access. Normal Windows launch reached first-run preparation. Full editor UI observation was interrupted by automation timeout.",
-  "notVerified": [
-    "full native editor UI",
-    "fresh first-run download",
-    "physical EV3 transfer and motion",
-    "audible sound"
-  ],
-  "osBinaryIncluded": false
+  "browserVerification": "Actual desktop UI with a mocked preload: app + desktop handshake, Japanese/English, existing sample with My Block restored.",
+  "nativeVerification": "Native launcher stopped before app.whenReady on this host; trace reached main loaded / before lock / locked. Native renderer launch is not verified.",
+  "hardwareVerification": "Not performed",
+  "projectFormat": {
+    "format": "ev3-block-lab",
+    "version": 1,
+    "storageKey": "ev3-block-lab-v1"
+  },
+  "security": "CSP permits only the exact SHA-256 of the embedded startup script; nodeIntegration disabled, contextIsolation and sandbox retained."
 }

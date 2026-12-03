@@ -1,10 +1,11 @@
-import {validate,programFileName} from './ev3.js';
+import {validate,programFileName} from './ev3.js?v=loop-speed1';
+import {SENSOR_RUNTIME} from './ev3rt-sensor-runtime.js';
 import {dataRuntime} from './ev3rt-data-runtime.js';
 import {extraLayout,isText} from './data.js';
 import {pidLayout} from './pid.js';
 import {MOTION_RUNTIME} from './ev3rt-motion.js';
 import {parallelPlan} from './parallel.js';
-import {taskEntry,parallelSource} from './ev3rt-tasks.js';
+import {taskEntry,parallelSource} from './ev3rt-tasks.js?v=loop-speed1';
 import {MOTOR_RUNTIME} from './ev3rt-motor-runtime.js';
 import {cComment,cCommentLines,blockDescription,procedureComment,CODE_GUIDE} from './ev3rt-comments.js';
 import {splitMyBlocks} from './ev3rt-c-modules.js';
@@ -21,7 +22,7 @@ const unsupported = name => {
 // Unsupported semantics fail the whole export; no instructions are skipped.
 export function exportEV3RT(program,{name='EV3Lab',motorTypes={}}={}) {
   programFileName(name);
-  validate(program);
+  validate(program,{rtLoops:true});
   let parallel=parallelPlan(program,{separateGyroModes:true});
   const data=extraLayout(program,0,''),pids=pidLayout(program,0);
   const features={text:data.texts.size>0,list:data.lists.size>0,pid:pids.controllers.size>0,log:data.logs};
@@ -134,8 +135,8 @@ export function exportEV3RT(program,{name='EV3Lab',motorTypes={}}={}) {
         case 'set':case 'change':{const v=expr(b.value);emit(parallel?(b.type==='set'?'lab_store':'lab_add')+'(&'+variable(b.var)+', '+v+');':variable(b.var)+(b.type==='set'?' = ':' = lab_number('+variable(b.var)+' + ')+v+(b.type==='set'?';':');'));break;}
         case 'broadcast':if(parallel)emit('lab_send('+parallel.messages.get(b.message)+', '+(b.wait?'true':'false')+');');break;
         case 'wait':case 'waitSeconds':emit('lab_wait('+expr(b.type==='wait'?b.ms:b.seconds)+(b.type==='waitSeconds'?' * 1000.0f':'')+');');break;
-        case 'repeat':{const count=expr(b.count),id=serial++;emit('int lab_count_'+id+' = lab_integer('+count+', 0, 10000);');emit('for (int lab_i_'+id+' = 0; lab_i_'+id+' < lab_count_'+id+'; ++lab_i_'+id+') {');level++;block(b.body);emit('lab_poll();');level--;emit('}');break;}
-        case 'while':case 'forever':emit('for (;;) {');level++;if(b.type==='while'){const c=expr(b.condition);emit('if ('+(b.until?'':'!')+'('+c+')) break;');}block(b.body);emit('lab_poll();');level--;emit('}');break;
+        case 'repeat':{const count=expr(b.count),id=serial++;emit('int lab_count_'+id+' = lab_integer('+count+', 0, 1000000);');emit('for (int lab_i_'+id+' = 0; lab_i_'+id+' < lab_count_'+id+'; ++lab_i_'+id+') {');level++;block(b.body);emit('lab_step();');level--;emit('}');break;}
+        case 'while':case 'forever':emit('for (;;) {');level++;if(b.type==='while'){const c=expr(b.condition);emit('if ('+(b.until?'':'!')+'('+c+')) break;');}block(b.body);emit('lab_step();');level--;emit('}');break;
         case 'if':{const c=expr(b.condition);emit('if ('+c+') {');level++;block(b.then);level--;emit('} else {');level++;block(b.else??[]);level--;emit('}');break;}
         case 'call':call(b);break;
         case 'callOutputs':{const r=call(b);if(parallel)emit('lab_lock();');b.targets.forEach((n,i)=>emit(variable(n)+' = '+r+'.value['+i+'];'));if(parallel)emit('lab_unlock();');break;}
@@ -170,7 +171,7 @@ export function exportEV3RT(program,{name='EV3Lab',motorTypes={}}={}) {
         case 'displayNumber':emit('lab_display_number('+expr(b.value)+', '+b.x+', '+b.y+', '+(b.font===2?1:0)+', '+b.decimals+');');break;
         default:unsupported(b.type);
       }
-      emit('lab_poll();');
+      emit('lab_step();');
     }
   }
   const functions=[];
@@ -189,6 +190,8 @@ export function exportEV3RT(program,{name='EV3Lab',motorTypes={}}={}) {
   // Stop-only and encoder-only ports also require a configured motor.
   const motorConfig=[...motors].sort().map(i=>{const type=motorTypes['ABCD'[i]]??'large';if(!['large','medium'].includes(type))throw Error('L/Mモーターの種類を確認してください。');return '    '+cComment('ポート'+ 'ABCD'[i]+'を'+(type==='medium'?'M':'L')+'モーターとして使う。実際の配線と合わせる。')+'\n    lab_check(ev3_motor_config(EV3_PORT_'+'ABCD'[i]+', '+(type==='medium'?'MEDIUM_MOTOR':'LARGE_MOTOR')+'));';}).join('\n');
   const sensorConfig=[...sensors].sort(([a],[b])=>a-b).map(([p,t])=>'    '+cComment('入力ポート'+p+'のセンサーの種類を '+t+' に設定する。')+'\n    lab_check(ev3_sensor_config(EV3_PORT_'+p+', '+t+'));').join('\n');
+  const uartMask=[...sensors].reduce((mask,[p,t])=>['ULTRASONIC_SENSOR','GYRO_SENSOR','COLOR_SENSOR','INFRARED_SENSOR'].includes(t)?mask|(1<<(p-1)):mask,0);
+  const sensorStartup=uartMask?'    lab_prepare_uart('+uartMask+');':sensors.size?'    lab_wait(500); /* analog/I2C settling; no UART device */':'';
   const bitmapData=bitmaps.map((b,i)=>'static const char lab_image_'+i+'[] = "'+b.rows.join('')+'";').join('\n');
   const bitmapCases=bitmaps.map((b,i)=>'    case '+i+': pixels=lab_image_'+i+'; w='+b.width+'; h='+b.height+'; break;').join('\n');
   const prototypes=[...procs.values()].map(p=>'static lab_values '+p.id+'('+p.cParams.map(identifier=>'float '+identifier).join(', ')+(p.params.length?'':'void')+');').join('\n');
@@ -256,6 +259,18 @@ static void lab_poll(void) {
     ER er=tslp_tsk(1000); /* HRP3: microseconds */
     if (er!=E_OK && er!=E_TMOUT) lab_fail();
 }
+/* ブロック間の停止確認。10msの実行時間ごとに1msだけCPUを譲る。
+ * モーター内部・明示的な待ち時間は従来のlab_pollで制御する。 */
+static void lab_step(void) {
+    ${parallel?'if (lab_stopping) lab_fail();':''}
+    if (ev3_button_is_pressed(BACK_BUTTON)) lab_fail();
+    SYSTIM now; lab_check(get_tim(&now));
+    ${parallel?'SYSTIM *last=&lab_contexts[lab_self()].step_yield;':'static SYSTIM last_yield; SYSTIM *last=&last_yield;'}
+    if ((double)(now-*last)>=10000.0) {
+        lab_poll();
+        lab_check(get_tim(last));
+    }
+}
 static double lab_elapsed(SYSTIM start) {
     SYSTIM now; lab_check(get_tim(&now)); return (double)(now-start);
 }
@@ -293,6 +308,7 @@ static void lab_rotate(unsigned mask, float speed, float amount) {
 /* 二輪ロボットの同期走行、距離と旋回角度の換算を行う補助処理です。 */
 ${MOTION_RUNTIME}
 /* EBL_MOTOR_EXTENSION */
+${uartMask?SENSOR_RUNTIME:''}
 ${dataRuntime(features)}
 ${features.led?'':'static void lab_aux_tick(void) {}'}
 ${[...textVars].map(([n,id])=>'static lab_text '+id+'; '+saveComment(cComment('文字列変数「'+n+'」。UTF-8で120バイトまで。'))).join('\n')}
@@ -324,8 +340,9 @@ void main_task(intptr_t exinf) {
     (void)exinf;
     if (setjmp(lab_exit) != 0) { ext_tsk(); return; }
 ${motorConfig}
+${sensors.size?'    lab_stop(15,true); /* センサー準備中はモーター停止 */':''}
 ${sensorConfig}
-${sensors.size?'    lab_wait(500); /* sensor initialization */':''}
+${sensorStartup}
     lab_check(get_tim(&lab_timer_start));
     {
 ${main}
@@ -334,7 +351,7 @@ ${main}
     ext_tsk();
 }
 `;
-  if(parallel)source=parallelSource(source,roots,parallel.messages,[motorConfig,sensorConfig,sensors.size?'    lab_wait(500); /* sensor initialization */':'','    lab_check(get_tim(&lab_timer_start));'].join('\n'));
+  if(parallel)source=parallelSource(source,roots,parallel.messages,[motorConfig,sensors.size?'    lab_stop(15,true); /* センサー準備中はモーター停止 */':'',sensorConfig,sensorStartup,'    lab_check(get_tim(&lab_timer_start));'].join('\n'));
   source=source.replaceAll('ev3_motor_set_power((motor_port_t)i, power)','lab_regulated_write((motor_port_t)i, power)')
     .replace(parallel?'unsigned mask=(1U<<left)|(1U<<right);lab_motor_begin(mask);':'unsigned mask=(1U<<left)|(1U<<right);',parallel?'unsigned mask=(1U<<left)|(1U<<right);lab_motor_begin(mask);if(finite)lab_sync_begin(mask);':'unsigned mask=(1U<<left)|(1U<<right);if(finite)lab_sync_begin(mask);')
     .replaceAll('    lab_stop(mask,true);\n}', '    lab_complete(mask);\n}')

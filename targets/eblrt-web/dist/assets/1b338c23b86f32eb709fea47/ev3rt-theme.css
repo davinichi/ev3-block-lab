@@ -1,0 +1,57 @@
+/* EBL-RT identity. Scope to the RT target so standard EBL keeps its blue shell. */
+/* Standard-firmware controls remain inert for shared editor initialization. */
+body[data-target="ev3rt"] #connectionPanel,
+body[data-target="ev3rt"] #connection{display:none!important}
+body[data-target="ev3rt"]{
+  --teal:#196b45;--line:#c6dccd;--muted:#607b6b;
+  background:#edf5ef;color:#244435;
+}
+body[data-target="ev3rt"] header{background:#f6fbf7;border-bottom-color:#c6dccd}
+body[data-target="ev3rt"] .brand{color:#164d32}
+body[data-target="ev3rt"] .brand-icon{background:#24583e}
+body[data-target="ev3rt"] .badge{background:#e7f2ea;border-color:#c2d9ca;color:#426b53}
+body[data-target="ev3rt"] .projectbar{background:#d4eadc;border-bottom:1px solid #b8d4c1}
+body[data-target="ev3rt"] .projectbar .project-names label,
+body[data-target="ev3rt"] .projectbar .save-state{color:#355d49}
+body[data-target="ev3rt"] .projectbar .project-names input{color:#234d35;border-bottom-color:#98bda5}
+body[data-target="ev3rt"] .blocklyToolbox,
+body[data-target="ev3rt"] .blocklyToolboxDiv{background:#dceee2!important;border-right-color:#b7d4c1!important}
+body[data-target="ev3rt"] .blocklyFlyoutBackground{fill:#f0f8f2!important}
+body[data-target="ev3rt"] .editor,
+body[data-target="ev3rt"] .log-panel{border-color:#bfd7c7}
+body[data-target="ev3rt"] .editor-toolbar{background:#f3f9f5;border-bottom-color:#d1e3d6}
+body[data-target="ev3rt"] .editor-caption{background:#f1f7f3;color:#627b6a;border-top-color:#d1e3d6}
+body[data-target="ev3rt"] aside#connectionPanel,
+body[data-target="ev3rt"] .panel-heading{background:#f0f7f2;border-color:#bfd7c7}
+body[data-target="ev3rt"] .panel-heading strong{color:#24563a}
+body[data-target="ev3rt"] .transfer-toggle{background:#196b45;border-color:#196b45;color:white}
+body[data-target="ev3rt"] .transfer-toggle:hover:not(:disabled){background:#125737;border-color:#125737;color:white}
+body[data-target="ev3rt"] .project-actions #newProject{background:#eef7f1;border-color:#abcdb6;color:#265b3b}
+body[data-target="ev3rt"] .project-actions #newProject:hover{background:#dcefe2}
+body[data-target="ev3rt"] #ev3rtBlockSupport:not([data-status="unsupported"]):not([data-status="conditional"]){background:#edf6ef;border-color:#cadfce}
+body[data-target="ev3rt"] footer{color:#607b6b}
+
+/* RT workbench: actions first, explanations remain available on demand. */
+body[data-target="ev3rt"] #ev3rtDialog{position:fixed;inset:0 0 0 auto;margin:0;width:min(580px,100vw);max-width:580px;height:100dvh;max-height:100dvh;border-radius:12px 0 0 12px;padding:0 20px 20px;overflow:auto}
+#ev3rtDialog .ev3rt-quick-controls{position:sticky;top:0;z-index:3;background:#fff;padding:16px 0 10px;border-bottom:1px solid #cadfce}
+#ev3rtDialog .ev3rt-dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+#ev3rtDialog .ev3rt-dialog-heading h2{font-size:20px;margin:0;color:#196d43}
+#ev3rtDialog .ev3rt-dialog-heading button{flex-shrink:0}
+#ev3rtDialog .ev3rt-primary-actions{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px}
+#ev3rtDialog .ev3rt-primary-actions button{width:auto;padding:12px 6px;font-size:14px;white-space:normal}
+#ev3rtDialog #ev3rtBuildStatus{font-size:14px;line-height:1.6;margin:10px 0 0}
+#ev3rtDialog .ev3rt-compact-settings{padding:8px 0}
+#ev3rtDialog .ev3rt-compact-settings label{font-size:14px;margin:8px 0 4px}
+#ev3rtDialog .ev3rt-compact-settings select{font:inherit;padding:7px;max-width:100%}
+#ev3rtDialog #ev3rtIP{padding:8px;font-size:16px}
+#ev3rtDialog .ev3rt-secondary-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+#ev3rtDialog .ev3rt-secondary-actions button{width:auto;padding:9px 12px;font-size:14px}
+#ev3rtDialog details{border-top:1px solid #d3e2d8;padding:12px 0}
+#ev3rtDialog summary{cursor:pointer;font-size:14px;font-weight:600;color:#196d43}
+#ev3rtDialog details[open]>summary{margin-bottom:12px}
+#ev3rtDialog .ev3rt-motors{grid-template-columns:auto 1fr auto 1fr;gap:8px;margin-top:12px}
+#ev3rtDialog #ev3rtCompletionSound{width:auto}
+@media(max-width:420px){body[data-target="ev3rt"] #ev3rtDialog{padding-inline:12px}#ev3rtDialog .ev3rt-primary-actions{gap:5px}#ev3rtDialog .ev3rt-primary-actions button{font-size:12px}}
+
+#ev3rtDialog::backdrop{backdrop-filter:none;background:#18333e20}
+#ev3rtDialog .ev3rt-update-shortcut{margin:5px 0 0;font-size:13px;line-height:1.4}

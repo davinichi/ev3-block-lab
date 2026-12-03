@@ -42,7 +42,7 @@ test('workbench rings only after verified USB save or positive PAN receipt',asyn
      if(scenario==='network-error')throw Error('offline');
      return {ok:true,json:async()=>({received:scenario!=='no-receipt'})};
     }
-    return {ok:true,arrayBuffer:async()=>bytes.buffer,json:async()=>url.endsWith('/health')?{service:'ev3-block-lab-bridge',ready:true,version:13,features:['myblock-function-names','bounded-motor-speed']}:info};
+    return {ok:true,arrayBuffer:async()=>bytes.buffer,json:async()=>url.endsWith('/health')?{service:'ev3-block-lab-bridge',ready:true,version:15,features:['rt-loop-speed','myblock-function-names','bounded-motor-speed','sensor-ready-before-start']}:info};
    };
    installEV3RTWorkbench({getProgram:()=>({main:[]}),getName:()=>'Lesson',getMotorTypes:()=>({}),setBusy(){},isBusy:()=>false,download(){},dialog:{open:true}});
    await el('ev3rtBridgeConnect').onclick();await el('ev3rtCompile').onclick();assert.equal(FakeAudioContext.starts.length,0);

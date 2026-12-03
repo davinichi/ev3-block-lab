@@ -66,7 +66,7 @@ test('the single language selector is before transfer and outside the teacher me
  assert.equal((html.match(/id="uiLanguage"/g)||[]).length,1);
  assert.ok(header.indexOf('id="uiLanguage"')<header.indexOf('id="toggleConnectionPanel"'));
  assert.ok(header.indexOf('id="uiLanguage"')<header.indexOf('id="fileMenu"'));
- assert.match(header,/<span>言語<\/span>/);
+ assert.match(header,/<span id="uiLanguageLabel" data-user-content>Language<\/span>/);
 });
 
 test('all EV3 block templates and dropdown choices render in English without changing port values',()=>{
@@ -150,3 +150,4 @@ test('the live switch adapter keeps the connection, saves the project and refuse
  vm.runInContext('busy=true',c);c.languageSelect.value='ja';c.languageSelect.onchange();
  assert.equal(c.EBLi18n.language,'en');assert.match(vm.runInContext('error',c),/Wait for communication/);assert.equal(vm.runInContext('saves',c),1);
 });
+

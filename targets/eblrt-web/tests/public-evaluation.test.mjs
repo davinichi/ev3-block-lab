@@ -19,11 +19,11 @@ test('OS package manifest is complete and matches all downloadable files',async(
  for(const f of m.files){assert.match(f.path,/^[\x20-\x7e]+$/);assert(!f.path.includes('..'));assert(!/uImage$/.test(f.path));const bytes=await readFile(new URL(f.path,root));assert.equal(bytes.length,f.bytes);assert.equal(createHash('sha256').update(bytes).digest('hex'),f.sha256);}
  const readme=await readFile(new URL('README.txt',root),'utf8');assert.match(readme,/完全にシャットダウン/);assert.match(readme,/元へ戻す/);assert.match(readme,/自分で適用/);
 });
-test('evaluation page separates PC-only review and optional patched-OS hardware evaluation',async()=>{
+test('evaluation page separates PC-only review, official 1.2 hardware evaluation and historical patch',async()=>{
  const html=await readFile(new URL('../dist/evaluation.html',import.meta.url),'utf8');
  for(const id of ['code','windows','hardware','patch','report'])assert(html.includes(`id="${id}"`));
  for(const href of ['evaluation.css','windows-download.js','downloads/EV3RT-HRP3-SVC-Patch-v0.1.1.zip','os-patch/index.html'])await stat(new URL('../dist/'+href,import.meta.url));
- assert.match(html,/初回起動にはインターネット接続/);assert.match(html,/公式採用/);assert.match(html,/OSの変更は不要/);
+ assert.match(html,/初回起動にはインターネット接続/);assert.match(html,/公式EV3RT 1.2/);assert.match(html,/OSの変更は不要/);
 });
 test('all downloadable Windows parts reconstruct the declared public ZIP',async()=>{
  const dist=new URL('../dist/',import.meta.url),manifest=validateManifest(JSON.parse(await readFile(new URL('downloads/windows-0.3.6.json',dist),'utf8'))),whole=createHash('sha256');

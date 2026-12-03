@@ -1073,6 +1073,30 @@ export class EV3Connection {
     const value=await this.directCommand([0x0c,...constant(22),...constant(1),...globalVar(0),0x0c,...constant(24),...constant(1),...globalVar(1)],2);
     return {status:value[0],result:value[1]};
   }
+  // LEGO標準命令 COM_GET/GET_BRICKNAME と COM_SET/SET_BRICKNAME を使う。
+  // 32バイトならUSB HIDの応答にも収まる。終端のない名前を切り詰めて表示しない。
+  async getBrickName(){
+    if(!this.connected)throw Error('EV3を接続してください。');
+    const bytes=await this.directCommand([0xd3,13,...constant(32),...globalVar(0)],32);
+    const end=bytes.indexOf(0);
+    if(end<0)throw Error('本体の名前を最後まで読み取れませんでした。EV3本体で名前を確認してください。');
+    return new TextDecoder().decode(bytes.slice(0,end));
+  }
+  async setBrickName(name){
+    // 授業で識別しやすい短い名前に限定し、制御文字や文字列終端の混入を防ぐ。
+    if(typeof name!=='string'||!/^[A-Za-z0-9_-]{1,12}$/.test(name))throw Error('本体の名前は半角英数字・「-」「_」で1〜12文字にしてください。');
+    const before=await this.getBrickName();
+    if(before===name)return name;
+    await this.ensureProgramStopped();
+    try{
+      await this.directCommand([0xd4,8,0x84,...zstr(name)]);
+      if(await this.getBrickName()!==name)throw Error('本体の名前が一致しません。');
+    }catch(error){
+      throw Error('名前の変更を確認できませんでした。「現在の名前を読む」またはEV3本体で確認してください。'+error.message);
+    }
+    this.log('本体名変更',before+' → '+name);
+    return name;
+  }
   // 実行中のプログラムを上書きしないよう、USER_SLOTの状態を確認する。停止の指示自体は別操作で行う。
   async ensureProgramStopped(){
     if((await this.programStatus()).status!==0x40)throw Error('EV3でプログラムが実行中です。「実行を停止」または本体の戻るボタンで停止してから転送してください。');

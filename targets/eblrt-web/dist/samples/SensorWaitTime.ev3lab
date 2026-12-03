@@ -1,0 +1,133 @@
+{
+  "format": "ev3-block-lab",
+  "version": 1,
+  "appVersion": "0.34.7-ev3rt.1",
+  "programName": "SensorWaitTime",
+  "ev3ProjectName": "EV3Lab",
+  "workspace": {
+    "variables": [
+      {
+        "id": "wait-demo-待ち時間",
+        "name": "待ち時間"
+      },
+      {
+        "id": "wait-demo-距離",
+        "name": "距離"
+      }
+    ],
+    "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+        {
+          "type": "ev3_start",
+          "x": 40,
+          "y": 35,
+          "next": {
+            "block": {
+              "type": "ev3_display_clear",
+              "next": {
+                "block": {
+                  "type": "variables_set",
+                  "fields": {
+                    "VAR": {
+                      "id": "wait-demo-待ち時間",
+                      "name": "待ち時間"
+                    }
+                  },
+                  "inputs": {
+                    "VALUE": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 0.1
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "ev3_forever",
+                      "inputs": {
+                        "DO": {
+                          "block": {
+                            "type": "variables_set",
+                            "fields": {
+                              "VAR": {
+                                "id": "wait-demo-距離",
+                                "name": "距離"
+                              }
+                            },
+                            "inputs": {
+                              "VALUE": {
+                                "block": {
+                                  "type": "ev3_distance",
+                                  "fields": {
+                                    "PORT": "2"
+                                  }
+                                }
+                              }
+                            },
+                            "next": {
+                              "block": {
+                                "type": "ev3_display_number",
+                                "fields": {
+                                  "X": 0,
+                                  "Y": 16,
+                                  "FONT": "2",
+                                  "DECIMALS": 1
+                                },
+                                "inputs": {
+                                  "VALUE": {
+                                    "block": {
+                                      "type": "variables_get",
+                                      "fields": {
+                                        "VAR": {
+                                          "id": "wait-demo-距離",
+                                          "name": "距離"
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "ev3_wait_seconds",
+                                    "inputs": {
+                                      "SECONDS": {
+                                        "block": {
+                                          "type": "variables_get",
+                                          "fields": {
+                                            "VAR": {
+                                              "id": "wait-demo-待ち時間",
+                                              "name": "待ち時間"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "icons": {
+                                      "comment": {
+                                        "text": "待ち時間は自分で選びます。画面表示は0.1〜0.2秒から。短くしてもセンサーの新しい測定値が増えるとは限りません。1周の時間は処理時間＋待ち時間です。",
+                                        "pinned": false,
+                                        "height": 120,
+                                        "width": 260
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

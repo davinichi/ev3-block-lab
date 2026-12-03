@@ -17,10 +17,10 @@ test('duplicate startup distinguishes old, compatible and incomplete helpers',()
  const old=existingBridgeMessage({...base,version:8,features:['split-runtime']});
  assert.equal(old.compatible,false);assert.match(old.lines.join('\n'),/新しい版は起動していません/);
  assert.match(old.lines.join('\n'),/すでに起動中の補助アプリ: 機能版 8/);
- const current=existingBridgeMessage({...base,version:BRIDGE_VERSION,build:BRIDGE_BUILD,features:['continuous-steering','separate-c-modules','myblock-parameter-names','myblock-function-names','bounded-motor-speed']});
+ const current=existingBridgeMessage({...base,version:BRIDGE_VERSION,build:BRIDGE_BUILD,features:['continuous-steering','separate-c-modules','myblock-parameter-names','myblock-function-names','bounded-motor-speed','sensor-ready-before-start']});
  assert.equal(current.compatible,true);assert.match(current.lines.join('\n'),/元の起動画面/);
  assert.equal(existingBridgeMessage({...base,version:9,features:[]}).compatible,false);
- assert.equal(existingBridgeMessage({...base,version:99,features:['continuous-steering','separate-c-modules','myblock-parameter-names','myblock-function-names','bounded-motor-speed']}).compatible,true);
+ assert.equal(existingBridgeMessage({...base,version:99,features:['continuous-steering','separate-c-modules','myblock-parameter-names','myblock-function-names','bounded-motor-speed','sensor-ready-before-start']}).compatible,true);
  assert.equal(existingBridgeMessage({...base,version:10,features:['continuous-steering','separate-c-modules']}).compatible,false);
  assert.equal(existingBridgeMessage({...base,version:'9',features:['continuous-steering']}).compatible,false);
 });

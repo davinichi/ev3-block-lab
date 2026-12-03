@@ -1,6 +1,6 @@
 import {createCompletionSound} from './desktop-audio.js';
 import {verifyBinary} from './ev3rt-workbench.js';
-await import('./i18n-bootstrap.js?v=classroom-20261125-final');
+await import('./i18n-bootstrap.js?v=windows-speed1');
 if(!globalThis.EBLDesktop)throw Error('Windowsアプリから起動してください。');
 const $=id=>document.getElementById(id);
 document.body.classList.add('desktop-app');
@@ -8,7 +8,7 @@ document.body.classList.add('desktop-app');
 // Keep one student-facing entry point, shared with the EBL layout.
 const desktopTools=document.createElement('div');
 desktopTools.className='menu-group desktop-menu-tools';
-desktopTools.innerHTML='<span class="menu-heading">Windows版の環境・確認</span><button id="desktopDiagnose" type="button">環境診断</button><button id="desktopSoundTest" type="button">完了音を試す</button><a href="windows-guide.html" target="_blank" rel="noopener">Windows版の使い方</a>';
+desktopTools.innerHTML='<span class="menu-heading">Windows版の環境・確認</span><button id="desktopDiagnose" type="button">環境診断</button><button id="desktopSoundTest" type="button">完了音を試す</button><a href="windows-guide.html" target="_blank" rel="noopener">Windows版の使い方</a><a href="wait-time-guide.html" target="_blank">待ち時間の目安と理由</a><a href="speed-comparison.html" target="_blank">処理速度の比較</a>';
 document.querySelector('#fileMenu .menu-group').after(desktopTools);
 const soundStatus=document.createElement('p');
 soundStatus.id='desktopSoundStatus';soundStatus.className='micro desktop-sound-status';
@@ -27,12 +27,12 @@ $('desktopSoundTest').onclick=()=>{if($('connectionPanel').hidden)$('toggleConne
 const showDesktopTarget=()=>{
  const rt=document.body.dataset.target==='ev3rt';
  const english=$('uiLanguage').value==='en';
- const manualBase=rt?'manual/EBLRT-Guide-v0.34.3':english?'manual/EV3-Block-Lab-Manual-v0.25.6-en':'manual/EBL-Manual-v0.25.6';
+ const manualBase=rt?'manual/EBLRT-Guide-v0.34.6':english?'manual/EV3-Block-Lab-Manual-v0.25.6-en':'manual/EBL-Manual-v0.25.6';
  $('manualDownload').href=manualBase+'.pdf';$('manualDownload').download=manualBase.split('/').pop()+'.pdf';
- $('manualDownload').title=rt?'EBL-RT最新版ガイド v0.34.2 / 全11ページ':'標準EBLのブロック命令マニュアル';
+ $('manualDownload').title=rt?'EBL-RT最新版ガイド v0.34.6（基本ガイド）':'標準EBLのブロック命令マニュアル';
  $('manualHtml').href=manualBase+'.html';
 
- document.querySelector('.badge').textContent='Windows '+EBLDesktop.version+' / '+(rt?'EBL-RT':'EBL')+' 0.34.3 / UI toolbar3 / setup1'+' / green1';
+ document.querySelector('.badge').textContent='Windows '+EBLDesktop.version+' / '+(rt?'EBL-RT':'EBL')+' 0.34.8 / 機能版15 / loop-speed1'+' / green1 / sensor-ready1 / language-switch1 / c-view1 / startup1';
  if(!rt){$('targetDescription').textContent='Windows版の標準EV3モードは.rbf保存に対応しています。本体への標準転送はChrome／EdgeのEBLを使用してください。';$('panelTargetTitle').textContent='標準EV3用.rbfの保存';}
 };
 $('programTarget').addEventListener('change',showDesktopTarget);$('uiLanguage').addEventListener('change',showDesktopTarget);showDesktopTarget();
@@ -60,3 +60,5 @@ $('desktopTest').onclick=async()=>{
  }catch(e){$('desktopTestResult').textContent='失敗：'+e.message;}
  finally{$('desktopTest').disabled=false;}
 };
+
+globalThis.EBLStartup?.mark('desktop');

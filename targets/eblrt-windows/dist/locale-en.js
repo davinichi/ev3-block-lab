@@ -424,3 +424,9 @@ Object.assign(catalog.text,{'作品ファイルのダウンロードを開始し
 Object.assign(catalog.text,{'ヒント・お知らせ':'Hints and messages','ブロックをつないで、動きを作ろう。':'Connect blocks to create your program.'});
 
 Object.assign(catalog.text,{'半角に直しました':'Converted to half-width characters','数値入力の全角・半角':'Full-width numeric input'});
+
+Object.assign(catalog.text,{'Cコードを見る':'View C code','Cコードを隠す':'Hide C code','生成されたCコード':'Generated C code','ファイル':'File','ブロックとCコードの表示幅':'Width of blocks and C code','Cコード（読み取り専用）':'C code (read only)'});
+
+Object.assign(catalog.text,{'センサー表示と待ち時間':'Sensor display and wait time','待ち時間の目安と理由':'Wait time guidelines','処理速度の比較':'Processing speed comparison'});
+
+Object.assign(catalog.text,{'起動・再読み込みの手引き':'Startup and recovery guide','起動の手引き（PDF）':'Startup guide (PDF)'});

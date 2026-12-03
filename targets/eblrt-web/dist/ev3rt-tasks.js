@@ -5,7 +5,7 @@ export function taskRuntime(roots,messages){
   return `
 #define LAB_ROOT_COUNT ${n}
 static ID lab_task_ids[LAB_ROOT_COUNT]; /* Dynamic-loader IDs become valid at load time. */
-typedef struct { jmp_buf exit; unsigned depth; uint32_t motor_epoch[4]; } lab_context_t;
+typedef struct { jmp_buf exit; unsigned depth; uint32_t motor_epoch[4]; SYSTIM step_yield; } lab_context_t;
 static lab_context_t lab_contexts[LAB_ROOT_COUNT+1];
 static volatile bool lab_stopping;
 static volatile bool lab_done[LAB_ROOT_COUNT];

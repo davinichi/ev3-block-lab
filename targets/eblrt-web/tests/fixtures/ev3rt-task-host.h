@@ -57,7 +57,8 @@ static void mock_physics(void) {
  mock_physics_at=now;if(mock_disturb_at&&now>=mock_disturb_at){mock_counts[1]+=10;mock_disturb_at=0;}
 }
 static ER get_tid(ID *id) {*id=mock_id;return E_OK;}
-static ER get_tim(SYSTIM *t) {*t=mock_now();return E_OK;}
+static volatile uint16_t mock_uart_actual[4];
+static ER get_tim(SYSTIM *t) {*t=mock_now();for(int p=0;p<4;++p)mock_uart_actual[p]=(uint16_t)(*t/10000);return E_OK;}
 static ER wai_sem(ID id) {(void)id;pthread_mutex_lock(&mock_mutex);return E_OK;}
 static ER sig_sem(ID id) {(void)id;pthread_mutex_unlock(&mock_mutex);return E_OK;}
 static ER tslp_tsk(unsigned us) {usleep(us);return E_TMOUT;}
@@ -91,6 +92,7 @@ static ER ev3_speaker_play_tone(int f,int ms) {(void)f;(void)ms;++mock_tones;ret
 static ER ev3_speaker_stop(void) {return E_OK;}
 static unsigned mock_led_changes;static int mock_led_color;
 static ER ev3_led_set_color(int c) {if(c!=mock_led_color)++mock_led_changes;mock_led_color=c;return E_OK;}
+static ER ev3_lcd_draw_string(const char *s,int x,int y){(void)s;(void)x;(void)y;return E_OK;}
 static ER ev3_lcd_fill_rect(int x,int y,int w,int h,int c) {(void)x;(void)y;(void)w;(void)h;(void)c;return E_OK;}
 
 typedef struct {uint8_t channel[4];} ir_remote_t;
@@ -100,3 +102,4 @@ static ir_seek_t ev3_infrared_sensor_seek(sensor_port_t p) {(void)p;return (ir_s
 /* Host-only virtual SD root: tests never write to the real filesystem root. */
 static FILE *mock_sd_fopen(const char *name,const char *mode) {return fopen(name[0]=='/'?name+1:name,mode);}
 #define fopen mock_sd_fopen
+

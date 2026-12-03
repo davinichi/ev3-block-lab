@@ -1,0 +1,67 @@
+{
+  "name": "EBL-RT-Windows-0.3.6.zip",
+  "bytes": 218739559,
+  "sha256": "48116c370e9a1d2f125e68e1a8de3778313955351f8c06d468317346768e345f",
+  "documentationRevision": "2026-12-03-startup1",
+  "uiRevision": "2026-12-03-startup1",
+  "parts": [
+    {
+      "path": "downloads/windows-0.3.6/part-001.bin",
+      "bytes": 20971520,
+      "sha256": "fa68ba7b3b0a4accd4f34d5eb9eef346f911eef277438a1e647eba2df406f4be"
+    },
+    {
+      "path": "downloads/windows-0.3.6/part-002.bin",
+      "bytes": 20971520,
+      "sha256": "7f8380711be7abf242251c876d0d800d9eb6b5a728a93f9a02f4f23e1fd6ef16"
+    },
+    {
+      "path": "downloads/windows-0.3.6/part-003.bin",
+      "bytes": 20971520,
+      "sha256": "94f54063238d3a69c6a5056e62931069914e31dc69a80f5a9b859ba807780381"
+    },
+    {
+      "path": "downloads/windows-0.3.6/part-004.bin",
+      "bytes": 20971520,
+      "sha256": "f12ad43f725c4ec4eceb6d565ff181767560fbd65fdb2dd9f0ccf15ab4962c24"
+    },
+    {
+      "path": "downloads/windows-0.3.6/part-005.bin",
+      "bytes": 20971520,
+      "sha256": "d6e65411c4bbdf4d392a6fd38ae0741cc8ac1d5d18b64f601fcaff2316d834cb"
+    },
+    {
+      "path": "downloads/windows-0.3.6/part-006.bin",
+      "bytes": 20971520,
+      "sha256": "531cd27b821d517eb77fa2779eedb01fb651eb37a6fa6d6d158afe5d603c2286"
+    },
+    {
+      "path": "downloads/windows-0.3.6/part-007.bin",
+      "bytes": 20971520,
+      "sha256": "1744ef90bd9817ab13c29c8d152814f1cd9f06587ea79d422eea3e294b77ab53"
+    },
+    {
+      "path": "downloads/windows-0.3.6/part-008.bin",
+      "bytes": 20971520,
+      "sha256": "a6507f698ea8977d19f82e060c1e594f9e9cda9d26854ccad46f6ccb9d280586"
+    },
+    {
+      "path": "downloads/windows-0.3.6/part-009.bin",
+      "bytes": 20971520,
+      "sha256": "8f3c4b9018b2a347d1699d5adb324dbb8bc3ac0f848460032a29f58773e48b3e"
+    },
+    {
+      "path": "downloads/windows-0.3.6/part-010.bin",
+      "bytes": 20971520,
+      "sha256": "44fd4024fad49ed1b43decfb80d0be4266f53b5338efe56681ffd68b71fa334d"
+    },
+    {
+      "path": "downloads/windows-0.3.6/part-011.bin",
+      "bytes": 9024359,
+      "sha256": "10b92e4f198b038b8873d5f2600a290034247d0f721e54e2ebe6e8aa6638507f"
+    }
+  ],
+  "setupRevision": "2026-11-26-setup1",
+  "compilerRevision": "2026-12-01-sensor-ready1",
+  "bridgeFeature": 15
+}

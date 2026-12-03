@@ -137,7 +137,7 @@ function prepareProgram(input){
 }
 // 中間データを実行前に点検する。呼び出し順、変数、寸法、再帰、値の範囲を確認する。
 // 実行時に変化する値はここでは確定できないため、生成するVM命令側にも範囲検査を入れる。
-export function validate(program) {
+export function validate(program,{rtLoops=false}={}) {
   program=prepareProgram(program);
   const floatingMode=true;
   if (!program || !Array.isArray(program.main) || (!program.main.length&&!program.threads?.length)) throw Error('「スタート」の下にブロックをつなげてください。');
@@ -165,6 +165,15 @@ export function validate(program) {
     if(states.length){globals.clear();for(const state of states)for(const k of state.globals.keys())globals.set(k,0);for(const k of globals.keys()){const value=states[0].globals.get(k)??0;globals.set(k,states.every(s=>(s.globals.get(k)??0)===value)?value:UNKNOWN);}for(const k of Object.keys(geometry)){const value=states[0].geometry[k];geometry[k]=states.every(s=>s.geometry[k]===value)?value:0;}}
 
     if(wantsValue){const values=procedureResults(p).map((_,i)=>{const value=states[0]?.value?.[i]??UNKNOWN;return states.every(s=>s.value?.[i]===value)?value:UNKNOWN;});return allValues?values:values[b.output??0];}
+  }
+  // RT emits real loops: validate their structure once instead of executing them in the browser.
+  // Values modified by iterations are unknown; generated operand guards remain active.
+  function inspectLoop(body,env,stack) {
+    for(const k of globals.keys())globals.set(k,UNKNOWN);
+    const before={...geometry};
+    walk(body,env,stack);
+    for(const k of Object.keys(geometry))if(before[k]!==geometry[k])geometry[k]=0;
+    for(const k of globals.keys())globals.set(k,UNKNOWN);
   }
   // 検証中の状態を命令順に進める。programEndは全体終了、myblockReturnは呼び出し元へ戻る信号。
   function walk(nodes, env, stack) {
@@ -203,7 +212,7 @@ export function validate(program) {
           const assignments=x=>{if(x&&typeof x==='object'){if(x.type==='set'||x.type==='change')globals.set(x.var,UNKNOWN);for(const value of Object.values(x))assignments(value);}};
           assignments(program);for(const key of globals.keys())globals.set(key,UNKNOWN);return walk(b.body,env,stack);
         }
-        case 'while':{let count=0;while(true){const condition=val('condition');if(condition===UNKNOWN){for(const k of globals.keys())globals.set(k,UNKNOWN);const before={...geometry};walk(b.body,env,stack);for(const k of Object.keys(geometry))if(before[k]!==geometry[k])geometry[k]=0;for(const k of globals.keys())globals.set(k,UNKNOWN);break;}if(!!condition===!!b.until)break;if(++count>1000)throw Error('条件付き繰り返しは1000回以内に終わるようにしてください。変数の更新と条件を確認してください。');const exit=walk(b.body,env,stack);if(exit)return exit;}break;}
+        case 'while':{if(rtLoops){evaluate(b.condition,env);inspectLoop(b.body,env,stack);break;}let count=0;while(true){const condition=val('condition');if(condition===UNKNOWN){for(const k of globals.keys())globals.set(k,UNKNOWN);const before={...geometry};walk(b.body,env,stack);for(const k of Object.keys(geometry))if(before[k]!==geometry[k])geometry[k]=0;for(const k of globals.keys())globals.set(k,UNKNOWN);break;}if(!!condition===!!b.until)break;if(++count>1000)throw Error('条件付き繰り返しは1000回以内に終わるようにしてください。変数の更新と条件を確認してください。');const exit=walk(b.body,env,stack);if(exit)return exit;}break;}
         case 'stopMode':inRange(b.ports,1,15,'モーターポート');if(!Object.hasOwn(stopModes,b.mode))throw Error('停止方法を選んでください。');break;
         case 'tankFinite':{
           if(![1,2,4,8].includes(b.leftPort)||![1,2,4,8].includes(b.rightPort)||b.leftPort===b.rightPort)throw Error('左右には異なるモーターポートを選んでください。');
@@ -235,7 +244,7 @@ export function validate(program) {
         case 'returnValue':case 'returnValues':if(!stack.length||!env[VALUE_RETURN])throw Error('値を返す終了ブロックは、数値を返すマイブロックの中だけで使えます。');{const expressions=b.type==='returnValues'?b.values:[b.value];if(expressions.length!==env[VALUE_RETURN])throw Error('返す値の数を定義の戻り値とそろえてください。');const value=expressions.map(x=>evaluate(x,env));value.forEach(n=>finiteNumber(n,'戻り値'));env[RETURNS].push({globals:new Map(globals),geometry:{...geometry},value});return 'myblockReturn';}
         case 'myblockReturn':if(env[VALUE_RETURN])throw Error('数値を返すマイブロックでは、値を返す終了ブロックを使ってください。');if(!stack.length)throw Error('マイブロックの終了は定義の中だけで使えます。');env[RETURNS].push({globals:new Map(globals),geometry:{...geometry}});return 'myblockReturn';
         case 'stop': if(b.stopMode!==undefined&&!Object.hasOwn(stopModes,b.stopMode))throw Error('停止方法を選んでください。');if(b.ports!==undefined)inRange(b.ports,1,15,'停止するモーターポート');break;
-        case 'repeat': {const n=val('count'); inRange(n,0,1000,'繰り返し回数'); if(n===UNKNOWN){for(const k of globals.keys())globals.set(k,UNKNOWN);const before={...geometry};walk(b.body,env,stack);for(const k of Object.keys(geometry))if(before[k]!==geometry[k])geometry[k]=0;for(const k of globals.keys())globals.set(k,UNKNOWN);}else for(let i=0;i<n;i++){const exit=walk(b.body,env,stack);if(exit)return exit;} break;}
+        case 'repeat': {const n=val('count'); inRange(n,0,rtLoops?1000000:1000,'繰り返し回数'); if(rtLoops){if(n!==0)inspectLoop(b.body,env,stack);break;} if(n===UNKNOWN){for(const k of globals.keys())globals.set(k,UNKNOWN);const before={...geometry};walk(b.body,env,stack);for(const k of Object.keys(geometry))if(before[k]!==geometry[k])geometry[k]=0;for(const k of globals.keys())globals.set(k,UNKNOWN);}else for(let i=0;i<n;i++){const exit=walk(b.body,env,stack);if(exit)return exit;} break;}
         case 'callOutputs':{const outputs=invoke(b,env,stack,true,true);if(!Array.isArray(b.targets)||b.targets.length!==outputs.length||b.targets.some(n=>typeof n!=='string'||!n))throw Error('戻り値を受け取る変数を選んでください。');b.targets.forEach((name,i)=>globals.set(name,outputs[i]));break;}
         case 'call':if(invoke(b,env,stack,false)==='programEnd')return 'programEnd';break;
         default: throw Error(`未対応のブロック: ${b.type}`);

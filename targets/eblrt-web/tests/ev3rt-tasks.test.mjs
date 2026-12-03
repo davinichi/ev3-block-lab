@@ -20,6 +20,16 @@ function run(program,checks,prepare=''){
   writeFileSync(path.join(dir,'ev3api.h'),mock.header);
   writeFileSync(path.join(dir,'mock-api.c'),mock.implementation.replace('#include "ev3api.h"','#include "ev3api.h"\n#undef fopen'));
   writeFileSync(path.join(dir,'target_test.h'),'');
+  writeFileSync(path.join(dir,'platform_interface_layer.h'),`#pragma once
+#include "ev3api.h"
+#define LOG_ERROR 3
+#define syslog(...) ((void)0)
+#define UART_DATA_READY 8
+#define UART_PORT_CHANGED 1
+typedef struct {volatile uint8_t *status;volatile uint16_t *actual;void *raw;} uart_data_t;
+typedef struct {const uart_data_t *uart_sensors;} brickinfo_t;
+static inline ER fetch_brick_info(brickinfo_t *info){static volatile uint8_t status[4]={8,8,8,8};static uint8_t raw[4];static uart_data_t sensors[4];for(int p=0;p<4;++p)sensors[p]=(uart_data_t){&status[p],&mock_uart_actual[p],&raw[p]};info->uart_sensors=sensors;return E_OK;}
+`);
   const roots=(built.files['Host/app.h'].match(/extern void lab_task_/g)||[]).length;
   const dispatch=Array.from({length:roots},(_,i)=>`case LAB_TASK_${i}:lab_task_${i}(0);break;`).join('');
   writeFileSync(path.join(dir,'host.c'),`#include "app.c"\nstatic void *mock_worker(void *p){mock_id=(ID)(intptr_t)p;switch(mock_id){${dispatch}}return NULL;}\nER act_tsk(ID id){mock_created[id]=true;return pthread_create(&mock_threads[id],NULL,mock_worker,(void*)(intptr_t)id)==0?E_OK:E_OBJ;}\nint main(void){${prepare};main_task(0);${checks};puts("OK");return 0;}\n`);
@@ -182,4 +192,13 @@ test('compiled sync speed change and finite reversal fail before later instructi
 });
 test('compiled speed-only update of an idle motor never starts it',{skip:!available},()=>{
  run({main:[{type:'motorSpeedSet',ports:2,speed:20},wait(30),set('speed',{sensor:{kind:'motorSpeed',port:2}})],threads:[{kind:'start',body:[wait(10)]}],procedures:[]},'if(lab_var_0!=0 || mock_commands[1]) return 30');
+});
+
+
+test('compiled 100000-add benchmark retains its result without per-block sleeps',{skip:!available},()=>{
+ const body=[set('count',0),{type:'repeat',count:100000,body:[add('count',1)]}];
+ run({main:body,procedures:[]},'if(lab_var_0!=100000)return 71;');
+});
+test('compiled BACK stops a tight unbounded loop and suppresses later instructions',{skip:!available},()=>{
+ run({main:[set('count',0),{type:'forever',body:[add('count',1)]},set('after',1)],procedures:[]},'if(lab_var_0<=0 || lab_var_1!=0)return 72;','mock_back_at=mock_now()+50000');
 });

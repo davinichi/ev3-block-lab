@@ -78,14 +78,19 @@ export function installI18n({Blockly,jaMessages,enMessages,catalog,document,stor
    if(element.closest('svg,.blocklyDropDownDiv,.blocklyWidgetDiv'))continue;
    let saved=attributes.get(element);if(!saved){saved=new Map();attributes.set(element,saved);}
    for(const name of ['title','placeholder','aria-label'])if(element.hasAttribute(name)){
-    if(element.id==='manualDownload'&&name==='title')continue;
+    if((element.id==='manualDownload'&&name==='title')||element.id==='uiLanguage')continue;
     const current=element.getAttribute(name),old=saved.get(name),source=old&&current===old.rendered?old.source:current,rendered=t(source);
     saved.set(name,{source,rendered});if(current!==rendered)element.setAttribute(name,rendered);
    }
   }
   document.documentElement.lang=language;
   for(const section of document.querySelectorAll('[data-language]'))section.hidden=section.dataset.language!==language;
-  const select=document.getElementById('uiLanguage');if(select)select.value=language;
+  const select=document.getElementById('uiLanguage');if(select){
+   select.value=language;
+   const label=language==='ja'?'Language':'言語',caption=document.getElementById('uiLanguageLabel');
+   if(caption&&caption.textContent!==label)caption.textContent=label;
+   if(select.getAttribute?.('aria-label')!==label)select.setAttribute?.('aria-label',label);
+  }
   const pdf=document.getElementById('manualDownload'),html=document.getElementById('manualHtml');
   if(pdf){const stem=language==='en'?'EV3-Block-Lab-Manual-v0.26.0-en':'EV3-Block-Lab-ブロック命令マニュアル-v0.25.6';pdf.href='manual/'+stem+'.pdf';pdf.download=stem+'.pdf';}
   if(pdf){const title=language==='en'?'Manual v0.25.8 · 20 chapters · 31 pages':'最新版マニュアル v0.25.8・全20章・50ページ';if(pdf.title!==title)pdf.title=title;}

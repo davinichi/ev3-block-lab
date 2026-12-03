@@ -426,3 +426,78 @@ Object.assign(catalog.text,{'ヒント・お知らせ':'Hints and messages','ブ
 Object.assign(catalog.text,{'半角に直しました':'Converted to half-width characters'});
 
 Object.assign(catalog.text,{'数値入力の全角・半角':'Full-width numeric input'});
+
+// EV3RTのSD起動設定による本体名変更。
+Object.assign(catalog.text,{
+ "EV3本体の設定": "EV3 brick settings",
+ "EV3本体の名前を変更": "Change EV3 brick name",
+ "本体の名前を変更": "Change brick name",
+ "EV3RTの名前はmicroSDの起動設定で変更します。標準EV3とは別の設定です。変更はEV3RTを再起動した後に反映されます。": "EV3RT uses a name in the microSD startup settings, separate from the standard EV3 name. Changes take effect after restarting EV3RT.",
+ "実行中のプログラムを停止し、microSDをPCにつないでください。EV3RTのUSBストレージ機能、または電源を切ってカードリーダーを使用します。": "Stop the running program and connect the microSD to the PC using EV3RT USB storage, or power off the brick and use a card reader.",
+ "microSDを選んで現在の名前を読む": "Choose microSD and read current name",
+ "microSDのルート、またはev3rtフォルダーを選びます。ev3rt/etc/rc.conf.iniを読み取ります。": "Choose the microSD root or its ev3rt folder. The app reads ev3rt/etc/rc.conf.ini.",
+ "設定ファイルの現在の名前：": "Current name in settings:",
+ "新しい本体の名前": "New brick name",
+ "半角英数字・「-」「_」で1〜12文字。本体を見分けるための名前です。": "Use 1–12 ASCII letters, digits, hyphens or underscores to identify the brick.",
+ "変更前の設定は同じetcフォルダーへバックアップします。PINコードやIPアドレスなど、名前以外の設定は保持します。": "The original settings are backed up in the same etc folder. Other settings, including PIN and IP address, are preserved.",
+ "保存後はmicroSDを安全に取り外してEV3RTを再起動してください。Bluetoothの機器一覧に古い名前が残る場合があります。": "Safely eject the microSD after saving and restart EV3RT. Bluetooth lists may retain the old name.",
+ "microSDをPCにつなぎ、フォルダーを選んでください。": "Connect the microSD to the PC and choose its folder.",
+ "このブラウザーではmicroSDの設定を保存できません。PCのChromeまたはEdgeで開いてください。": "This browser cannot save microSD settings. Open this page in Chrome or Edge on the PC.",
+ "フォルダーの選択をキャンセルしました。": "Folder selection cancelled.",
+ "設定ファイルの名前を読み取りました。新しい名前を入力してください。": "Name read from settings. Enter a new name.",
+ "LocalNameがないため既定の名前を表示しています。新しい名前を入力してください。": "LocalName is absent, so the default name is shown. Enter a new name.",
+ "バックアップを保存し、本体の名前を変更しています…": "Backing up settings and changing the brick name…",
+ "同じ名前のため設定は変更していません。反映済みかは本体を再起動して確認してください。": "The name is unchanged; settings were not modified. Restart the brick to verify the active name.",
+ "設定を保存し、読み直して確認しました。microSDを安全に取り外し、EV3RTを再起動すると反映されます。": "Settings saved and verified by reading back. Safely eject the microSD and restart EV3RT to apply the name.",
+ "本体の名前は半角英数字・「-」「_」で1〜12文字にしてください。": "Use 1–12 ASCII letters, digits, hyphens or underscores for the brick name.",
+ "EV3RTの設定ファイルを確認してください。": "Check the EV3RT settings file.",
+ "Bluetooth設定が重複しています。設定ファイルを確認してください。": "Duplicate Bluetooth sections. Check the settings file.",
+ "LocalNameが重複しています。設定ファイルを確認してください。": "Duplicate LocalName entries. Check the settings file.",
+ "設定ファイルが大きすぎます。ev3rt/etc/rc.conf.iniを選んでください。": "The file is too large. Choose ev3rt/etc/rc.conf.ini.",
+ "microSDのルート、またはev3rtフォルダーを選んでください。": "Choose the microSD root or its ev3rt folder.",
+ "ev3rt/etc/rc.conf.iniが見つかりません。EV3RTのmicroSDを選んでください。": "ev3rt/etc/rc.conf.ini was not found. Choose the EV3RT microSD.",
+ "設定ファイルが変更されています。microSDを選び直してください。": "The settings file has changed. Choose the microSD again.",
+ "変更後の設定ファイルが大きすぎます。": "The updated settings file is too large.",
+ "バックアップの保存先を確保できませんでした。": "No unused backup filename is available.",
+ "バックアップの照合に失敗したため、名前は変更していません。": "Backup verification failed; the name was not changed.",
+ "保存後の確認に失敗しました。バックアップを残しています。設定ファイルを確認してください。": "Readback verification failed. The backup is retained. Check the settings file.",
+ "保存した内容が一致しません。": "Saved contents do not match."
+});
+
+catalog.text['設定ファイルをUTF-8として読み取れません。元の設定を確認してください。']='The settings file could not be read as UTF-8. Check the original settings.';
+
+Object.assign(catalog.text,{'Cコードを見る':'View C code','Cコードを隠す':'Hide C code','生成されたCコード':'Generated C code','ファイル':'File','ブロックとCコードの表示幅':'Width of blocks and C code','Cコード（読み取り専用）':'C code (read only)'});
+
+// Companion environment choices.
+Object.assign(catalog.text,{
+ "補助アプリの選択": "Choose a companion",
+ "補助アプリは2種類から選べます": "Choose one of two companions",
+ "Web版でコンパイルするための補助アプリです。Cygwin版・WSL版のどちらか一方を選んでください。": "Choose either the Cygwin or WSL companion to compile from the web app.",
+ "Cygwin版の補助アプリ": "Cygwin companion",
+ "WindowsにCygwin・Node.js・ARM GCCを準備して使います。既存のCygwin環境を使う方に。": "Requires Cygwin, Node.js and ARM GCC on Windows. Choose this to use your existing Cygwin environment.",
+ "開始：": "Start: ",
+ "終了：起動画面でCtrl＋C": "Stop: press Ctrl+C in the companion window",
+ "終了：": "Stop: ",
+ "Cygwin版ZIPをダウンロード（約26 MB）": "Download Cygwin ZIP (about 26 MB)",
+ "Cygwin版の準備・使い方": "Cygwin setup and instructions",
+ "WSL版の補助アプリ": "WSL companion",
+ "WSL containersに必要なツールをまとめたイメージを読み込みます。Cygwinの準備は不要です。WSLの導入・更新が必要です。": "Loads an image containing the tools in WSL containers. Cygwin is not required. Install or update WSL first.",
+ "WSL版ZIPをダウンロード（約342 MB）": "Download WSL ZIP (about 342 MB)",
+ "WSL版の準備・使い方": "WSL setup and instructions",
+ "2種類を同時に起動しないでください。サイト側での切り替え設定は不要です。使う方を起動して「補助アプリに接続」を押します。": "Run only one companion at a time. No mode setting is needed on the website. Start your chosen companion, then click Connect to companion.",
+ "Windowsアプリ版には補助機能を内蔵しています。外部の補助アプリを追加で起動する必要はありません。": "The Windows desktop app includes the companion functions. Do not start an external companion alongside it."
+});
+
+Object.assign(catalog.text,{'コンパイル・転送':'Compile and transfer','EV3RT用Cコードを生成できます。':'Ready to generate EV3RT C code.'});
+
+Object.assign(catalog.text,{'速度比較：10万回加算':'Speed comparison: 100,000 additions','速度比較：20万回加算':'Speed comparison: 200,000 additions','速度比較：1000回加算':'Speed comparison: 1,000 additions','速度比較・機能版15への更新手順':'Speed comparison and feature 15 update'});
+
+Object.assign(catalog.text,{'モーターの種類（A・B・C・D）':'Motor types (A, B, C, D)','転送完了音':'Transfer completion sound','使い方・初回準備・ダウンロード':'Instructions, first-time setup and downloads'});
+
+Object.assign(catalog.text,{'WSL版ZIPをダウンロード（機能版15・約342 MB）':'Download WSL ZIP (feature 15, about 342 MB)'});
+
+Object.assign(catalog.text,{'WSL containersに必要なツールをまとめたイメージを読み込みます。Cygwinの準備は不要です。WSLの導入・更新が必要です。通常ZIPだけで機能版15が起動し、更新ZIPの追加は不要です。':'Loads the tools in WSL containers. Install or update WSL first; Cygwin is not required. The complete ZIP starts feature 15 directly, with no separate update ZIP.'});
+
+Object.assign(catalog.text,{'センサー表示と待ち時間':'Sensor display and wait time','待ち時間の考え方：用途別の目安と学習サンプル':'Choosing wait times: guidelines and a learning sample'});
+
+Object.assign(catalog.text,{'起動・再読み込みの手引き':'Startup and recovery guide','起動の手引き（PDF）':'Startup guide (PDF)'});

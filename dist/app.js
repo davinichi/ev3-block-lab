@@ -1,4 +1,5 @@
-import {convertProject,isForeignProject,installInteropUI,installInteropBlocks} from './project-interop.js'; import {installNumericTextNormalization} from './numeric-text.js?v=fullwidth1'; import {installNotices} from './notices.js?v=hint-label1'; import {renderConnectionBadge} from './classroom-ui.js'; import {compile,EV3Connection,hex,programFileName,projectDirectory} from './ev3.js'; import {inspectBlocks,createBlockLibrary,mergeBlockLibrary} from './library.js'; import {sensorReading} from './sensor-monitor.js'; import {DISPLAY_IMAGES,presetBitmap,rasterDisplayText} from './display.js';
+import {convertProject,isForeignProject,installInteropUI,installInteropBlocks} from './project-interop.js'; import {installNumericTextNormalization} from './numeric-text.js?v=fullwidth1'; import {installNotices} from './notices.js?v=hint-label1'; import {renderConnectionBadge} from './classroom-ui.js'; import {compile,EV3Connection,hex,programFileName,projectDirectory} from './ev3.js?v=brick-name-20261201'; import {inspectBlocks,createBlockLibrary,mergeBlockLibrary} from './library.js'; import {sensorReading} from './sensor-monitor.js'; import {DISPLAY_IMAGES,presetBitmap,rasterDisplayText} from './display.js';
+if(globalThis.EBLStartup?.failed)throw Error('Startup cancelled. Reload.');
 // 画面とBlocklyを結び付ける入口。ブロック定義 → 中間データ → ev3.jsでRBF生成 → 接続・転送の順に処理する。
 // 外部ライブラリのdist/vendorは編集せず、独自ブロックと画面側の振る舞いをここに記述する。
 const $=id=>document.getElementById(id);
@@ -8,7 +9,7 @@ const sampleActions=new Map();
 function sampleAction(id){if(!sampleActions.has(id))sampleActions.set(id,{});return sampleActions.get(id);}
 // 自動保存はこのブラウザのlocalStorageに1作品分を保存する。クラウドやGitHubへの保存ではない。
 const STORAGE='ev3-block-lab-v1';
-const VERSION='0.26.0';
+const VERSION='0.26.2';
 document.querySelector('.badge').textContent=`PROTOTYPE ${VERSION}`;
 Blockly.Msg.PROCEDURES_DEFNORETURN_PROCEDURE=uiText('マイブロック');
 Blockly.Msg.PROCEDURES_DEFNORETURN_TITLE=uiText('定義');
@@ -577,6 +578,7 @@ workspace.registerButtonCallback('EV3_CREATE_VARIABLE',()=>openVariableDialog())
 workspace.registerButtonCallback('EV3_CREATE_MYBLOCK',()=>openMyBlockDialog());
 workspace.registerToolboxCategoryCallback('PROCEDURE',myBlockFlyout);
 let lastBuild=null,busy=false,connecting=false,loading=false,dirty=false,saveTimer,baselineCounts=null,lastTimingSignature=null,monitorTimer=null;
+let currentBrickName=null;
 const logs=[];
 // 通信と操作の記録を画面に表示する。長時間利用時の増大を防ぐため、直近1200行だけ保持する。
 function log(type,message){
@@ -585,6 +587,7 @@ function log(type,message){
   $('lastLog').textContent=`${type} · ${message}`;
 }
 const connection=new EV3Connection(log,connected=>{
+  currentBrickName=null;$('currentBrickName').textContent='—';$('newBrickName').value='';
   if(!connected){stopSensorMonitor();clearSensorValues();baselineCounts=null;$('countResult').textContent='切断したため計測の開始角度を解除しました。接続後に記録し直してください。';}
   renderConnectionBadge($('connection'),{connected,connecting},uiText);
   if(!connected)$('brickLabel').textContent=($('connectionMethod').value==='usb'?'USB':'Bluetooth')+' / 未接続';
@@ -610,6 +613,7 @@ function updateButtons(){
   $('recordCounts').disabled=busy || !connection.connected;
   $('readCounts').disabled=busy || !connection.connected || !baselineCounts;
   $('readTiming').disabled=busy || !connection.connected || !lastBuild?.diagnosticPath;
+  updateBrickNameButtons();
 }
 // 丸い数値ブロック・条件ブロックを中間データへ変換する。センサやボタンの実測はここでは行わない。
 function expression(x){
@@ -836,7 +840,7 @@ function restore(data){
 }
 // 復元中の一時状態は保存しない。容量不足などで失敗した場合は、ファイル保存を促す表示にする。
 function saveLocal(){
-  if(loading)return;
+  if(loading||(globalThis.EBLStartup&&!globalThis.EBLStartup.complete))return;
   try{localStorage.setItem(STORAGE,JSON.stringify(project()));$('saveState').textContent='✓ この端末に自動保存済み';}
   catch{$('saveState').textContent='自動保存できません。「保存」でファイルを保存してください。';feedback('自動保存できません。「保存」でファイルを保存してください。',true,'save');}
 }
@@ -942,6 +946,37 @@ $('zoomToFit').onclick=()=>{
  try{zoom.minScale=Number.EPSILON;workspace.zoomToFit();}
  finally{zoom.minScale=Math.min(minimum,workspace.scale);}
 };
+// 本体名の操作もセンサ監視・転送と同じbusyで排他し、切断時には読取結果を破棄する。
+function updateBrickNameButtons(){
+ const blocked=busy||!connection.connected;
+ $('readBrickName').disabled=blocked;
+ $('newBrickName').disabled=blocked||currentBrickName===null;
+ $('saveBrickName').disabled=blocked||currentBrickName===null||!/^[A-Za-z0-9_-]{1,12}$/.test($('newBrickName').value);
+ $('closeBrickName').disabled=busy;
+}
+function brickNameFeedback(message,error=false){$('brickNameStatus').textContent=uiText(message);$('brickNameStatus').classList.toggle('error',error);}
+$('openBrickName').onclick=()=>{
+ $('fileMenu').open=false;
+ brickNameFeedback(connection.connected?'「現在の名前を読む」で接続先を確認してから変更してください。':'EV3を接続して「現在の名前を読む」を押してください。');
+ updateBrickNameButtons();$('brickNameDialog').showModal();
+};
+$('closeBrickName').onclick=()=>$('brickNameDialog').close();
+$('brickNameDialog').addEventListener('cancel',event=>{if(busy)event.preventDefault();});
+$('newBrickName').oninput=updateBrickNameButtons;
+$('readBrickName').onclick=async()=>{
+ if(busy||!connection.connected)return;
+ stopSensorMonitor();busy=true;updateButtons();brickNameFeedback('本体の名前を読み取っています…');
+ try{currentBrickName=await connection.getBrickName();$('currentBrickName').textContent=currentBrickName;$('newBrickName').value=currentBrickName;brickNameFeedback('接続中の本体を確認し、新しい名前を入力してください。');}
+ catch(error){currentBrickName=null;$('currentBrickName').textContent='—';brickNameFeedback(error.message,true);}
+ finally{busy=false;updateButtons();}
+};
+$('brickNameForm').onsubmit=async event=>{
+ event.preventDefault();if(busy||!connection.connected||currentBrickName===null)return;
+ stopSensorMonitor();busy=true;updateButtons();brickNameFeedback('本体の名前を変更しています…');
+ try{const name=await connection.setBrickName($('newBrickName').value);currentBrickName=name;$('currentBrickName').textContent=name;brickNameFeedback('本体の名前を変更し、読み直して確認しました。');}
+ catch(error){currentBrickName=null;$('currentBrickName').textContent='—';brickNameFeedback(error.message,true);}
+ finally{busy=false;updateButtons();}
+};
 $('help').onclick=()=>$('helpDialog').showModal();
 $('newProject').onclick=()=>{
  if(workspace.getAllBlocks(false).length && !confirm(uiText('新しいプログラムを作ります。現在のプログラムが必要な場合は、先に「保存」してください。')))return;
@@ -1028,7 +1063,7 @@ function updateConnectionInfo(){
 }
 $('connectionMethod').onchange=()=>updateConnectionInfo();updateConnectionInfo();
 try{const data=localStorage.getItem(STORAGE);if(data){restore(JSON.parse(data));log('編集','自動保存したプロジェクトを復元しました。');}else sample('sound');}
-catch(e){sample('sound');log('補足',`保存データを復元できなかったため、サンプルを読み込みました。${e.message}`);}
+catch(e){log('補足','保存した作品を復元できませんでした。元の自動保存は変更していません。'+e.message);throw Error('保存した作品を復元できませんでした。', {cause:e});}
 dirty=false;check();
 // QA entry point: read-only data and editor handle for browser-based checks.
 window.ev3Lab={workspace,compile:()=>compile(program(),$('ev3ProjectName').value),getProject:project,version:VERSION};

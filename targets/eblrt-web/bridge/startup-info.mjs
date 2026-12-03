@@ -1,9 +1,11 @@
-export const BRIDGE_VERSION=13;
-export const BRIDGE_BUILD='2026-11-13-pid-motor1';
-export const REQUIRED_FEATURE='bounded-motor-speed';
+export const BRIDGE_VERSION=15;
+export const BRIDGE_BUILD='2026-12-02-loop-speed1';
+export const REQUIRED_FEATURE='sensor-ready-before-start';
 
 export function startupBanner(root) {
   return ['EV3-RT 補助アプリ',`機能版: ${BRIDGE_VERSION} / ビルド: ${BRIDGE_BUILD}`,
+    '大きな繰り返しとブロック間の周期的CPU譲渡: 対応',
+    'UARTセンサー準備完了を確認してから開始 / 10秒の期限: 対応',
     'マイブロックとCの関数名・引数名を共通化: 対応',
     '速さを−100〜100に制限 / PID更新中の不要な制動を修正: 対応',
     'Cコードの独立ファイル化: 対応 / 連続ステアリング修正: 対応',`起動元フォルダー: ${root}`];

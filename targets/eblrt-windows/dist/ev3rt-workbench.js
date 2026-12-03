@@ -65,7 +65,7 @@ export function installEV3RTWorkbench({getProgram,getName,getMotorTypes,setBusy,
   async function operation(fn){if(active||isBusy())return;active=true;setBusy(true);refresh();try{await fn();}catch(e){message(e.message,true);}finally{active=false;setBusy(false);refresh();}}
   $('ev3rtBridgeConnect').onclick=()=>operation(async()=>{
     const status=await request('/health');if(status.service!=='ev3-block-lab-bridge'||!status.ready)throw Error('対応するEV3-RT補助アプリではありません。');
-    if(status.version<13||!status.features?.includes('bounded-motor-speed'))throw Error('この補助アプリは速度制限に対応する機能版13に対応していません。「環境設定・初回準備」の更新手順に従い、このサイトのZIPを全展開して起動してください。');
+    if(status.version<15||!status.features?.includes('rt-loop-speed'))throw Error('この補助アプリは処理速度改善に対応する機能版15に対応していません。「環境設定・初回準備」の更新手順に従い、このサイトのZIPを全展開して起動してください。');
     connected=true;message(globalThis.EBLDesktop?'同梱環境を確認しました。コンパイルできます。':'補助アプリに接続しました。コンパイルできます。');
   });
   $('ev3rtCompile').onclick=()=>operation(async()=>{

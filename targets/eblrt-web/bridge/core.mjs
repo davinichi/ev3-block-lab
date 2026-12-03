@@ -58,7 +58,7 @@ export function createBuildService(config,{builder=runBuild,upload=uploadPAN}={}
     async health(){
       const required=['configure.rb','sdk/workspace/Makefile'];for(const file of required)await stat(path.join(config.sdkRoot,file));
       if(process.platform==='win32')for(const file of [config.bashPath,path.join(config.compilerBin,'arm-none-eabi-gcc.exe'),path.join(config.rubyWrapperDir,'ruby')])await stat(file);
-      return {service:'ev3-block-lab-bridge',version:BRIDGE_VERSION,build:BRIDGE_BUILD,features:['movement','native-sync','ramp-execution-order','native-tasks','motor-profiles','motor-hold','motor-feedback','motor-speed','educational-comments','data-sensors-display','split-runtime','continuous-steering','separate-c-modules','myblock-parameter-names','myblock-function-names','bounded-motor-speed'],target:'EV3RT/HRP3',ready:true,busy:active};
+      return {service:'ev3-block-lab-bridge',version:BRIDGE_VERSION,build:BRIDGE_BUILD,features:['rt-loop-speed','movement','native-sync','ramp-execution-order','native-tasks','motor-profiles','motor-hold','motor-feedback','motor-speed','educational-comments','data-sensors-display','split-runtime','continuous-steering','separate-c-modules','myblock-parameter-names','myblock-function-names','bounded-motor-speed','sensor-ready-before-start'],target:'EV3RT/HRP3',ready:true,busy:active};
     },
     async start(payload){
       if(active)throw Error('別のコンパイルが進行中です。完了を待ってください。');

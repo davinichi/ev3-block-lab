@@ -1,4 +1,5 @@
-import {installNumericTextNormalization} from './numeric-text.js?v=fullwidth1'; import {installNotices} from './notices.js?v=hint-label1'; import {renderConnectionBadge} from './classroom-ui.js'; import {compile,EV3Connection,hex,programFileName,projectDirectory} from './ev3.js'; import {inspectBlocks,createBlockLibrary,mergeBlockLibrary} from './library.js'; import {sensorReading} from './sensor-monitor.js'; import {DISPLAY_IMAGES,presetBitmap,rasterDisplayText} from './display.js'; import {exportEV3RT} from './ev3rt.js'; import {sourceZip} from './source-zip.js'; import {installEV3RTWorkbench} from './ev3rt-workbench.js'; import {installSupportUI} from './ev3rt-support.js?v=notices1';
+import {installCCodeView} from './ev3rt-code-view.js?v=c-view1'; import {installBrickNameUI} from './brick-name-ui.js'; import {installNumericTextNormalization} from './numeric-text.js?v=fullwidth1'; import {installNotices} from './notices.js?v=hint-label1'; import {renderConnectionBadge} from './classroom-ui.js'; import {compile,EV3Connection,hex,programFileName,projectDirectory} from './ev3.js?v=loop-speed1'; import {inspectBlocks,createBlockLibrary,mergeBlockLibrary} from './library.js'; import {sensorReading} from './sensor-monitor.js'; import {DISPLAY_IMAGES,presetBitmap,rasterDisplayText} from './display.js'; import {exportEV3RT} from './ev3rt.js?v=loop-speed1'; import {sourceZip} from './source-zip.js'; import {installEV3RTWorkbench} from './ev3rt-workbench.js?v=loop-speed1'; import {installSupportUI} from './ev3rt-support.js?v=notices1';
+if(globalThis.EBLStartup?.failed)throw Error('Startup cancelled. Reload.');
 // 画面とBlocklyを結び付ける入口。ブロック定義 → 中間データ → ev3.jsでRBF生成 → 接続・転送の順に処理する。
 // 外部ライブラリのdist/vendorは編集せず、独自ブロックと画面側の振る舞いをここに記述する。
 const $=id=>document.getElementById(id);
@@ -8,8 +9,8 @@ const sampleActions=new Map();
 function sampleAction(id){if(!sampleActions.has(id))sampleActions.set(id,{});return sampleActions.get(id);}
 // 自動保存はこのブラウザのlocalStorageに1作品分を保存する。クラウドやGitHubへの保存ではない。
 const STORAGE='ev3-block-lab-v1';
-const VERSION='0.34.4-ev3rt.1';
-let ev3rtWorkbench=null;
+const VERSION='0.34.8-ev3rt.1';
+let ev3rtWorkbench=null,brickNameUI=null;
 document.querySelector('.badge').textContent=`EBL-RT · PROTOTYPE ${VERSION}`;
 Blockly.Msg.PROCEDURES_DEFNORETURN_PROCEDURE=uiText('マイブロック');
 Blockly.Msg.PROCEDURES_DEFNORETURN_TITLE=uiText('定義');
@@ -47,7 +48,7 @@ Blockly.defineBlocksWithJsonArray([
  {type:'ev3_math',message0:'%1 %2 %3',args0:[{type:'input_value',name:'A',check:'Number'},{type:'field_dropdown',name:'OP',options:[['＋','add'],['−','sub'],['×','mul'],['÷','div']]},{type:'input_value',name:'B',check:'Number'}],output:'Number',inputsInline:true,colour:'#668b6d'},
  {type:'ev3_motor_m',message0:'Mモーター %1 速さ %2 ％で %3 度回す',args0:[{type:'field_dropdown',name:'PORTS',options:[...singlePorts,...pairPorts]},{type:'input_value',name:'SPEED',check:'Number'},{type:'input_value',name:'DEGREES',check:'Number'}],previousStatement:null,nextStatement:null,inputsInline:true,colour:'#0090f5'},
  {type:'ev3_motor_m_time',message0:'Mモーター %1 速さ %2 ％で %3 秒動かす',args0:[{type:'field_dropdown',name:'PORTS',options:[...singlePorts,...pairPorts]},{type:'input_value',name:'SPEED',check:'Number'},{type:'input_value',name:'SECONDS',check:'Number'}],previousStatement:null,nextStatement:null,inputsInline:true,colour:'#0090f5',tooltip:'時間は0より大きく60秒以下。速さを負にすると逆回転します。2ポートは同時に指定時間だけ動かします。角度の同期・停止タイミング補正は角度指定のブロックを使ってください。'},
- {type:'ev3_wait_seconds',message0:'%1 秒待つ',args0:[{type:'input_value',name:'SECONDS',check:'Number'}],previousStatement:null,nextStatement:null,colour:'#d19636',tooltip:'0〜60秒。0.5秒などの小数も使えます。'},
+ {type:'ev3_wait_seconds',message0:'%1 秒待つ',args0:[{type:'input_value',name:'SECONDS',check:'Number'}],previousStatement:null,nextStatement:null,colour:'#d19636',tooltip:'0〜60秒。0.005秒などの小数も使えます。待ち時間は目的に合わせて自分で選びます。1周の時間は処理時間＋待ち時間です。目安は「待ち時間の考え方」を参照してください。'},
  {type:'ev3_tread',message0:'トレッド（タイヤ中心どうしの間隔）を %1 mm にする',args0:[{type:'field_number',name:'TREAD',value:112,min:10,max:1000,precision:.1}],previousStatement:null,nextStatement:null,colour:'#ff4ccd',tooltip:'走行・旋回の前に設定します。設定用のマイブロックにまとめることもできます。左右のタイヤ中心間の距離を測ります。'},
  ...[['right','右'],['left','左']].map(([direction,label])=>({type:'ev3_spin_'+direction,message0:'速さ %1 ％で '+label+'に %2 度スピンターン',args0:[{type:'input_value',name:'SPEED',check:'Number'},{type:'input_value',name:'ANGLE',check:'Number'}],previousStatement:null,nextStatement:null,inputsInline:true,colour:'#ff4ccd',tooltip:'速さは−100〜100％（0以外）。負の速さでは指定と逆向きに回転します。ロボットの回転角度を指定。右回転は左輪が正転・右輪が逆転、左回転は反対です。タイヤはLモーター直結を想定します。'})),
  ...[['right','右'],['left','左']].map(([direction,label])=>({type:'ev3_pivot_'+direction,message0:'速さ %1 ％で '+label+'に %2 度ピボットターン',args0:[{type:'input_value',name:'SPEED',check:'Number'},{type:'input_value',name:'ANGLE',check:'Number'}],previousStatement:null,nextStatement:null,inputsInline:true,colour:'#ff4ccd',tooltip:'速さは−100〜100％（0以外）。負の速さでは動く側のモーターが逆転します。ロボットの旋回角度を指定。右旋回は右輪をブレーキ停止して左輪を正転、左旋回は左輪を停止して右輪を正転。タイヤ直径・トレッドを先に設定。モーター角度＝2×トレッド÷タイヤ直径×旋回角度。タイヤ直結のLモーターを想定します。'})),
@@ -630,8 +631,10 @@ function updateButtons(){
   $('connect').disabled=busy||!isSecureContext||!($('connectionMethod').value==='usb'?navigator.hid:navigator.serial);$('disconnect').disabled=busy;$('downloadRbf').disabled=busy || !lastBuild || !validName || !validFolder;
   $('recordCounts').disabled=busy || !connection.connected;
   $('exportEv3rt').disabled=busy;
+  if(document.body?.dataset?.target==='ev3rt')$('toggleConnectionPanel').disabled=busy;
   $('saveEv3rt').disabled=busy;
   ev3rtWorkbench?.refresh();
+  brickNameUI?.refresh();
   $('readCounts').disabled=busy || !connection.connected || !baselineCounts;
   $('readTiming').disabled=busy || !connection.connected || !lastBuild?.diagnosticPath;
 }
@@ -820,8 +823,16 @@ function ensureArgumentInputs(){
 function check(){
   try{
     ensureArgumentInputs();
-    lastBuild=compile(program(),$('ev3ProjectName').value);notices.program();
-    $('buildDetails').textContent=`${lastBuild.data.length} バイト / マイブロック ${lastBuild.program.procedures.length} 個 / EV3標準形式${lastBuild.usesParallel?' / 並行 '+lastBuild.threadCount+' 処理':''}${lastBuild.usesRamps?' / 加減速（試作）':''}${lastBuild.usesFloat?' / 小数計算対応':''}${lastBuild.usesSensors?' / センサは本体実行時に読み取り':''}`;
+    if(document.body?.dataset?.target==='ev3rt'){
+      const ir=program();
+      const built=exportEV3RT(ir,{name:$('programName').value,motorTypes:Object.fromEntries([...'ABCD'].map(p=>[p,$('ev3rtMotor'+p).value]))});
+      lastBuild={program:ir,ev3rt:true,files:built.files};
+      $('buildDetails').textContent='EV3RT用Cコードを生成できます。';
+    }else{
+      lastBuild=compile(program(),$('ev3ProjectName').value);
+      $('buildDetails').textContent=`${lastBuild.data.length} バイト / マイブロック ${lastBuild.program.procedures.length} 個 / EV3標準形式${lastBuild.usesParallel?' / 並行 '+lastBuild.threadCount+' 処理':''}${lastBuild.usesRamps?' / 加減速（試作）':''}${lastBuild.usesFloat?' / 小数計算対応':''}${lastBuild.usesSensors?' / センサは本体実行時に読み取り':''}`;
+    }
+    notices.program();
   }catch(e){lastBuild=null;notices.program(uiText(e.message),e.blockId);$('buildDetails').textContent='ブロックを修正すると、自動で確認します。';}
   updateButtons();return lastBuild;
 }
@@ -858,7 +869,7 @@ function restore(data){
 }
 // 復元中の一時状態は保存しない。容量不足などで失敗した場合は、ファイル保存を促す表示にする。
 function saveLocal(){
-  if(loading)return;
+  if(loading||(globalThis.EBLStartup&&!globalThis.EBLStartup.complete))return;
   try{localStorage.setItem(STORAGE,JSON.stringify(project()));$('saveState').textContent='✓ この端末に自動保存済み';}
   catch{$('saveState').textContent='自動保存できません。「保存」でファイルを保存してください。';feedback('自動保存できません。「保存」でファイルを保存してください。',true,'save');}
 }
@@ -932,13 +943,13 @@ sampleAction('sensorMotorSample').onclick=()=>{
  const stop={type:'ev3_stop'},wait={type:'ev3_wait_until',inputs:{BOOL:{block:{type:'ev3_distance_compare',fields:{PORT:'4',OP:'lt'},inputs:{VALUE:shadow(15)}}}},next:{block:stop}};
  const run={type:'ev3_motor_l_run',fields:{PORTS:'6'},inputs:{SPEED:shadow(20)},next:{block:wait}};
  loading=true;try{Blockly.serialization.workspaces.load({blocks:{languageVersion:0,blocks:[{type:'ev3_start',x:80,y:60,next:{block:run}}]}},workspace);$('programName').value='DistanceStop';workspace.clearUndo();}finally{loading=false;}
- check();saveLocal();dirty=false;feedback('LモーターB+Cを速さ20％で回し、ポート4の超音波センサが15cm未満になったら停止します。');
+ check();saveLocal();dirty=false;feedback('LモーターB+Cを速さ20％で回し、ポート4の超音波センサが15cm未満になったら停止します。読み取り間隔の学習には「センサー表示と待ち時間」サンプルを使えます。');
 };
 sampleAction('colorSample').onclick=()=>{
  loading=true;
  try{Blockly.serialization.workspaces.load({blocks:{languageVersion:0,blocks:[{type:'ev3_start',x:80,y:60,next:{block:{type:'ev3_wait_until',inputs:{BOOL:{block:{type:'ev3_color_is',fields:{PORT:'3',COLOR:'5'}}}},next:{block:{type:'ev3_tone',fields:{VOLUME:25},inputs:{FREQUENCY:shadow(880),MS:shadow(300)}}}}}}]}},workspace);$('programName').value='ColorSound';workspace.clearUndo();}
  finally{loading=false;}
- check();saveLocal();dirty=false;feedback('カラーセンサをポート3に接続し、赤い物を近づけると音が鳴ります。');
+ check();saveLocal();dirty=false;feedback('カラーセンサをポート3に接続し、赤い物を近づけると音が鳴ります。読み取り間隔を調整する考え方は「センサー表示と待ち時間」サンプルで学べます。');
 };
 sampleAction('controlSample').onclick=()=>{
  const number=n=>({block:{type:'math_number',fields:{NUM:n}}}),variable=()=>({block:{type:'variables_get',fields:{VAR:{id:'sample-count'}}}});
@@ -964,6 +975,7 @@ $('zoomToFit').onclick=()=>{
  try{zoom.minScale=Number.EPSILON;workspace.zoomToFit();}
  finally{zoom.minScale=Math.min(minimum,workspace.scale);}
 };
+brickNameUI=installBrickNameUI({document,isBusy:()=>busy,setBusy:value=>{stopSensorMonitor();busy=value;updateButtons();},translate:uiText});
 $('help').onclick=()=>$('helpDialog').showModal();
 $('newProject').onclick=()=>{
  if(workspace.getAllBlocks(false).length && !confirm('新しいプログラムを作ります。現在のプログラムが必要な場合は、先に「保存」してください。'))return;
@@ -1035,7 +1047,7 @@ $('transfer').onclick=()=>transferProgram(false);
 $('transferRun').onclick=()=>transferProgram(true);
 $('stopProgram').onclick=async()=>{stopSensorMonitor();busy=true;updateButtons();try{await connection.stopProgram();transferFeedback('EV3へプログラムと全モーターの停止命令を送信しました。');}catch(e){transferFeedback('停止を確認できません。本体の戻るボタンで停止してください。'+e.message,true);}finally{busy=false;updateButtons();}};
 $('downloadRbf').onclick=()=>{const b=check();if(b){try{download(b.data,fileName());log('ファイル生成',`${b.data.length} bytes / ${hex(b.data.slice(0,28))}`);feedback('.rbfを保存しました。ファイルの保存だけではEV3への転送は完了していません。',false,'save');}catch(e){feedback(e.message,true);}}};
-$('exportEv3rt').onclick=()=>{$('ev3rtResult').textContent='';$('ev3rtDialog').showModal();ev3rtWorkbench.open();};
+$('exportEv3rt').onclick=()=>{$('ev3rtResult').textContent='';$('ev3rtDialog').showModal();$('ev3rtDialog').scrollTop=0;ev3rtWorkbench.open();};
 $('closeEv3rt').onclick=()=>$('ev3rtDialog').close();
 ev3rtWorkbench=installEV3RTWorkbench({
   getProgram:()=>{ensureArgumentInputs();return program();},
@@ -1071,8 +1083,9 @@ function updateConnectionInfo(){
 }
 $('connectionMethod').onchange=()=>updateConnectionInfo();updateConnectionInfo();
 try{const data=localStorage.getItem(STORAGE);if(data){restore(JSON.parse(data));log('編集','自動保存したプロジェクトを復元しました。');}else sample('sound');}
-catch(e){sample('sound');log('補足',`保存データを復元できなかったため、サンプルを読み込みました。${e.message}`);}
+catch(e){log('補足','保存した作品を復元できませんでした。元の自動保存は変更していません。'+e.message);throw Error('保存した作品を復元できませんでした。', {cause:e});}
 dirty=false;check();
+installCCodeView({document,workspace,getSource:()=>{ensureArgumentInputs();return exportEV3RT(program(),{name:$('programName').value,motorTypes:Object.fromEntries([...'ABCD'].map(p=>[p,$('ev3rtMotor'+p).value]))});},resize:()=>Blockly.svgResize(workspace)});
 // QA entry point: read-only data and editor handle for browser-based checks.
 window.ev3Lab={workspace,compile:()=>compile(program(),$('ev3ProjectName').value),getProject:project,version:VERSION};
 
@@ -1123,6 +1136,11 @@ $('variableForm').onsubmit=event=>{
 // 接続パネルの開閉で編集領域の幅が変わる。次の描画でもBlocklyの寸法を更新する。
 let connectionLayoutFrame=0;
 function showConnectionPanel(open){
+ if(document.body.dataset.target==='ev3rt'){
+  $('connectionPanel').hidden=true;
+  if(open){$('toggleConnectionPanel').setAttribute('aria-expanded','true');$('exportEv3rt').click();}
+  return;
+ }
  $('connectionPanel').hidden=!open;$('toggleConnectionPanel').setAttribute('aria-expanded',String(open));$('connection').setAttribute('aria-expanded',String(open));
  cancelAnimationFrame(connectionLayoutFrame);connectionLayoutFrame=requestAnimationFrame(()=>{connectionLayoutFrame=0;Blockly.svgResize(workspace);});
  if(open)$('closeConnectionPanel').focus();else $('toggleConnectionPanel').focus();
@@ -1130,6 +1148,12 @@ function showConnectionPanel(open){
 $('toggleConnectionPanel').onclick=()=>showConnectionPanel($('connectionPanel').hidden);
 $('connection').onclick=()=>showConnectionPanel($('connectionPanel').hidden);
 $('closeConnectionPanel').onclick=()=>showConnectionPanel(false);
+$('ev3rtDialog').addEventListener('close',()=>{
+ if(document.body.dataset.target==='ev3rt'){
+  $('toggleConnectionPanel').setAttribute('aria-expanded','false');
+  $('toggleConnectionPanel').focus();
+ }
+});
 for(const menu of document.querySelectorAll('.toolbar-menu')){
  menu.addEventListener('click',event=>{if(event.target.closest('button,a[href]'))menu.open=false;});
  menu.addEventListener('toggle',()=>{if(menu.open)for(const other of document.querySelectorAll('.toolbar-menu'))if(other!==menu)other.open=false;});
@@ -1261,3 +1285,15 @@ globalThis.EBLi18n?.attach({
  },
  showError:message=>feedback(message,true)
 });
+
+for(const n of [1000,100000,200000])sampleAction('speedAdd'+n).onclick=async()=>{
+ const response=await fetch('samples/SpeedAdd'+n+'.ev3lab');if(!response.ok)throw Error('速度比較サンプルを読み込めません。');
+ restore(await response.json());check();saveLocal();dirty=false;
+ feedback('速度比較：'+n+'回加算。画面上段が秒数、下段が加算結果。機能版15の補助アプリでコンパイルしてください。計測ループ内には待ち時間を追加しません。手順は速度比較ページをご覧ください。');
+};
+
+sampleAction('sensorWaitTimeSample').onclick=async()=>{
+ const response=await fetch('samples/SensorWaitTime.ev3lab');if(!response.ok)throw Error('サンプルを読み込めません。');
+ restore(await response.json());check();saveLocal();dirty=false;
+ feedback('超音波センサー2の表示例です。変数「待ち時間」は0.1秒から始め、0.2・0.05・0.02秒などへ変えて比べます。短くしても新しい測定値が増えるとは限りません。詳しくは「待ち時間の考え方」をご覧ください。');
+};

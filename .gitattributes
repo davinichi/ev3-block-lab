@@ -4,5 +4,8 @@
 *.yml text eol=lf
 *.md text eol=lf
 
-*.pdf binary
-*.docx binary
+# Keep startup integrity hashes stable on Windows checkouts.
+*.html text eol=lf
+*.css text eol=lf
+*.json text eol=lf
+**/dist/assets/** -text

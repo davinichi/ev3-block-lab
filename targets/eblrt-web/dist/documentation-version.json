@@ -1,22 +1,23 @@
 {
-  "documentationRevision": "2026-12-02",
+  "documentationRevision": "2026-12-03-startup1",
   "eblrt": {
-    "application": "0.34.6-ev3rt.1",
-    "bridgeFeature": 14,
-    "bridgeBuild": "2026-12-01-sensor-ready1",
+    "application": "0.34.8-ev3rt.1",
+    "bridgeFeature": 15,
+    "bridgeBuild": "2026-12-02-loop-speed1",
     "bridgeVariants": [
       "Cygwin",
       "WSL containers"
     ],
     "windowsApplication": "0.3.6",
-    "windowsBuild": "2026-12-02-c-view1",
-    "wslImage": "eblrt-wsl:20261202",
+    "windowsBuild": "2026-12-03-startup1",
+    "wslImage": "eblrt-wsl:20261202-feature15",
     "guide": "manual/EBLRT-Guide-v0.34.6.html",
     "rtOnlyConnectionUI": true,
     "projectFormat": {
       "format": "ev3-block-lab",
       "version": 1
-    }
+    },
+    "wslPackage": "EBLRT-WSL-Feature15-20261202.zip"
   },
   "os": {
     "recommended": "official EV3RT 1.2",
@@ -30,8 +31,26 @@
       "passed": 432,
       "skipped": 1,
       "failed": 0
-    }
+    },
+    "speedRegression": {
+      "tests": 439,
+      "passed": 438,
+      "skipped": 1,
+      "failed": 0
+    },
+    "wslFull15": "fresh ZIP extraction, included image load, normal JSON startup switch and five ARM builds confirmed; hardware pending",
+    "windowsSpeed": "Delivered bundled ARM compiler: 1000, 100000, 200000 additions and sensor display with 0.005s wait compile successfully; hardware execution pending"
   },
   "historicalDocuments": "Versioned older manuals, dated OS build exercises and past test records are archived; their version numbers are not current requirements.",
-  "githubSourceSnapshot": "0.34.4-ev3rt.1; documentation update only"
+  "speedComparison": {
+    "guide": "speed-comparison.html",
+    "bridgeFeature": 15,
+    "build": "2026-12-02-loop-speed1",
+    "hardwareTimingVerified": false
+  },
+  "startup": {
+    "revision": "startup1",
+    "guide": "startup-guide.html",
+    "projectStorageUnchanged": true
+  }
 }

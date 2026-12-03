@@ -25,7 +25,7 @@ export function installEV3RTWorkbench({getProgram,getName,getMotorTypes,setBusy,
   $('ev3rtTestSound').onclick=()=>{transferSound.arm();void transferSound.play().then(played=>{
     $('ev3rtSoundStatus').textContent=played?'確認音を再生しました。':'音を再生できません。PCやブラウザーの音量・ミュート設定を確認してください。';
   });};
-  let connected=false,active=false,built=null;
+  let connected=false,active=false,built=null,helperFeatures=[];
   const snapshot=()=>buildFingerprint(getProgram(),getName(),getMotorTypes());
   const message=(text,error=false)=>{$('ev3rtBuildStatus').textContent=text;$('ev3rtBuildStatus').className='result '+(error?'error':'success');};
   const showLog=log=>{$('ev3rtBuildLog').textContent=log??'';};
@@ -51,11 +51,12 @@ export function installEV3RTWorkbench({getProgram,getName,getMotorTypes,setBusy,
   async function operation(fn){if(active||isBusy())return;active=true;setBusy(true);refresh();try{await fn();}catch(e){message(e.message,true);}finally{active=false;setBusy(false);refresh();}}
   $('ev3rtBridgeConnect').onclick=()=>operation(async()=>{
     const status=await request('/health');if(status.service!=='ev3-block-lab-bridge'||!status.ready)throw Error('対応するEV3-RT補助アプリではありません。');
-    if(status.version<13||!status.features?.includes('bounded-motor-speed'))throw Error('モーター速度の範囲制限と動きの連続更新の修正には、機能版13の補助アプリが必要です。「環境設定・初回準備」の更新手順に従い、このサイトのZIPを全展開し、古い補助アプリを閉じてから起動してください。');
-    connected=true;message('補助アプリに接続しました。必要な機能（機能版13以上）を確認しました。速度の範囲制限と連続更新の修正に対応したコンパイルができます。');
+    if(status.version<14||!status.features?.includes('sensor-ready-before-start'))throw Error('センサーの準備完了確認には、機能版14の補助アプリが必要です。「環境設定・初回準備」の更新手順に従い、このサイトのZIPを全展開し、古い補助アプリを閉じてから起動してください。');
+    helperFeatures=status.features??[];connected=true;if(!helperFeatures.includes('rt-loop-speed')){message('補助アプリは旧方式です。現在のCコードでコンパイルするには機能版15へ更新してください。速度比較ページに更新用ZIPがあります。',true);return;}message('補助アプリに接続しました。必要な機能（機能版14以上）を確認しました。センサーの準備完了を確認してから開始するコードをコンパイルできます。');
   });
   $('ev3rtCompile').onclick=()=>operation(async()=>{
     built=null;showLog('');
+    if(!helperFeatures.includes('rt-loop-speed'))throw Error('現在のCコードと一致させるため、機能版15の補助アプリへ更新してください。速度比較の案内ページから更新用ZIPを入手できます。');
     const program=getProgram(),name=getName(),motorTypes=getMotorTypes(),fingerprint=buildFingerprint(program,name,motorTypes);
     message('コンパイルしています…');
     const job=await request('/builds',{method:'POST',body:{program,name,motorTypes,fingerprint}});
