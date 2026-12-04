@@ -10,7 +10,7 @@ const sampleActions=new Map();
 function sampleAction(id){if(!sampleActions.has(id))sampleActions.set(id,{});return sampleActions.get(id);}
 // 自動保存はこのブラウザのlocalStorageに1作品分を保存する。クラウドやGitHubへの保存ではない。
 const STORAGE='ev3-block-lab-v1';
-const VERSION='0.34.8-ev3rt.1';
+const VERSION='0.34.9-ev3rt.1';
 let ev3rtWorkbench=null;
 document.querySelector('.badge').textContent=`EBL-RT · PROTOTYPE ${VERSION}`;
 Blockly.Msg.PROCEDURES_DEFNORETURN_PROCEDURE=uiText('マイブロック');
@@ -1078,6 +1078,7 @@ function updateConnectionInfo(){
  updateButtons();
 }
 $('connectionMethod').onchange=()=>updateConnectionInfo();updateConnectionInfo();
+globalThis.EBLStartup?.phase('保存した作品の復元','Restoring the saved project');
 try{const data=localStorage.getItem(STORAGE);if(data){restore(JSON.parse(data));log('編集','自動保存したプロジェクトを復元しました。');}else sample('sound');}
 catch(e){log('補足','保存した作品を復元できませんでした。元の自動保存は変更していません。'+e.message);throw Error('保存した作品を復元できませんでした。', {cause:e});}
 dirty=false;check();

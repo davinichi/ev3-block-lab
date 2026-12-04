@@ -7,6 +7,7 @@
 *.pdf binary
 *.docx binary
 
+# Preserve startup integrity bytes across Windows checkouts.
 *.html text eol=lf
 *.css text eol=lf
 *.json text eol=lf

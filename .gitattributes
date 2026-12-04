@@ -4,8 +4,13 @@
 *.yml text eol=lf
 *.md text eol=lf
 
-# Keep startup integrity hashes stable on Windows checkouts.
+# Preserve startup integrity bytes across Windows checkouts.
 *.html text eol=lf
 *.css text eol=lf
 *.json text eol=lf
-**/dist/assets/** -text
+dist/assets/** -text
+
+# All target bundles retain exact integrity bytes.
+**/dist/assets/** binary
+*.pdf binary
+*.zip binary

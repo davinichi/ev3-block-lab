@@ -1,6 +1,6 @@
 {
   "name": "ev3-block-lab",
-  "version": "0.34.8-ev3rt.1",
+  "version": "0.34.9-ev3rt.1",
   "private": true,
   "type": "module",
   "scripts": {

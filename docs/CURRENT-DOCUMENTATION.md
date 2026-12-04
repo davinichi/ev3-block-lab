@@ -1,3 +1,13 @@
+## 現行版と起動待ちの改善（2026-12-04）
+
+**EBL Web 0.26.3／EBL-RT Web 0.34.9-ev3rt.1／Windows 0.3.6 startup2**。以下の古い日付・版番号はその時点の履歴です。
+
+最新版の確認は起動後に行い、確認が遅い・失敗する場合でも起動と編集を止めません。上部に準備状況と読み込み失敗の段階を表示し、元の自動保存を保護します。Windowsは同梱ファイルだけで起動できます。
+
+[仕様・検証記録](startup-20261204.md) ／ [EBL Web](https://ev3-block-lab-prototype.davinichi-9576.chatgpt.site/) ／ [EBL-RT Web・Windows配布](https://ev3rt-block-lab-private.davinichi-9576.chatgpt.site/evaluation.html#windows)。EBL 340件成功・1件スキップ、RT 448件成功・1件スキップ、Windows起動／初回準備17件成功。Windowsのネイティブ画面はこの環境で起動前に止まり未確認です。学校環境・実機接続の改善効果は追加確認が必要です。
+
+---
+
 ## 現行版と起動処理の更新（2026年12月3日）
 
 **EBL Web 0.26.2／EBL-RT Web 0.34.8-ev3rt.1／Windows 0.3.6・startup1**。Web版とWindows版のソースを各対象フォルダーへ同期しました。以下の古い日付の版番号や「資料のみ更新」の記述は、その時点の履歴です。

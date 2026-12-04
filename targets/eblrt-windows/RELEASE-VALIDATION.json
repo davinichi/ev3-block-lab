@@ -1,13 +1,13 @@
 {
   "version": "0.3.6",
-  "editor": "0.34.8-ev3rt.1",
-  "revision": "2026-12-03-startup1",
+  "editor": "0.34.9-ev3rt.1",
+  "revision": "2026-12-04-startup2",
   "automatedTests": {
-    "passed": 13,
+    "passed": 17,
     "failed": 0
   },
   "browserVerification": "Actual desktop UI with a mocked preload: app + desktop handshake, Japanese/English, existing sample with My Block restored.",
-  "nativeVerification": "Native launcher stopped before app.whenReady on this host; trace reached main loaded / before lock / locked. Native renderer launch is not verified.",
+  "nativeVerification": "Native launcher remained before app.whenReady during this host test; trace reached main loaded / before lock / locked. The owned test process was stopped. Native renderer launch is not verified.",
   "hardwareVerification": "Not performed",
   "projectFormat": {
     "format": "ev3-block-lab",

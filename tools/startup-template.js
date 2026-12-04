@@ -1,46 +1,38 @@
-// This dependency-free script is embedded in index.html, before loading the app.
-// It never writes or clears project storage, including on retry or failure.
+// Embedded before imports. Recovery and startup never mutate saved project data.
 (()=>{
- const config=__SBL_STARTUP_CONFIG__, en=document.documentElement.lang==='en'||new URL(location.href).searchParams.get('lang')==='en';
- const panel=document.getElementById('startupNotice'),text=document.getElementById('startupText'),actions=document.getElementById('startupActions');
- const content=[...document.body.children].filter(n=>!['SCRIPT','STYLE'].includes(n.tagName)&&n!==panel);
- const inertBefore=content.map(n=>n.inert);content.forEach(n=>n.inert=true);
- let settled=false,failed=false,timer,complete=false,loaded=false;const marks=new Set();
+ const config=__LAB_STARTUP_CONFIG__;
+ let en=document.documentElement.lang==='en'||new URL(location.href).searchParams.get('lang')==='en';
+ if(config.languageKey)try{en ||=localStorage.getItem(config.languageKey)==='en';}catch{}
+ const $=id=>document.getElementById(id),panel=$('startupNotice'),status=$('startupText'),actions=$('startupActions'),title=$('startupTitle');
+ const targets=[...document.querySelectorAll('header,.projectbar,.editor-toolbar,.toolbar,#blocklyDiv,#connectionPanel,footer,dialog')],oldInert=targets.map(n=>n.inert);targets.forEach(n=>n.inert=true);
+ let failed=false,complete=false,loaded=false,stage=en?'Preparing the screen':'画面の準備',timeout,slow;
+ const marks=new Set(),clearTimers=()=>{clearTimeout(timeout);clearTimeout(slow);};
+ const phase=(ja,english)=>{if(failed||complete)return;stage=en?english:ja;status.textContent=stage+'…';};
  const fail=error=>{
-  if(settled)return;settled=true;failed=true;clearTimeout(timer);
-  console.error('Block Lab startup failed',error);
-  document.getElementById('startupTitle').textContent=en?config.label+' could not start':config.label+'を起動できませんでした';
-  panel.setAttribute('role','alert');panel.dataset.state='error';
-  text.textContent=(config.desktop?(en?'Reload the app. If this continues, close it and apply the complete update again. Saved projects have not been replaced.':'再読み込みしてください。直らない場合はアプリを閉じ、更新用ファイル一式を適用し直してください。保存済みの作品は上書きしていません。'):(en?'Check Wi-Fi and reload. If this continues, press Ctrl + Shift + R. Saved projects have not been replaced.':'Wi-Fiを確認して再読み込みしてください。直らない場合は Ctrl＋Shift＋R を押してください。保存済みの作品は上書きしていません。'))+(error?.message?.includes('作品を復元')?(en?' The saved project could not be restored.':' 保存した作品を復元できませんでした。'):'');
-  actions.hidden=false;
+  if(failed||complete)return;failed=true;clearTimers();panel.dataset.state='error';panel.setAttribute('role','alert');title.textContent=config.label+(en?' could not start':'を起動できませんでした');
+  status.textContent=(en?'Stopped at: '+stage+'. ':'止まった段階：'+stage+'。')+(config.desktop?(en?'Reload the app. If needed, close it and apply the complete update again. Your original autosave has not been overwritten.':'再読み込みしてください。直らない場合はアプリを閉じ、更新用ファイル一式を適用し直してください。元の自動保存は上書きしていません。'):(en?'Check Wi-Fi and reload. If needed, press Ctrl + Shift + R. Your original autosave has not been overwritten.':'Wi-Fiを確認して再読み込みしてください。直らない場合は Ctrl＋Shift＋R。元の自動保存は上書きしていません。'));
+  actions.hidden=false;console.error(config.label+' startup failed',stage,error);
  };
- const ready=()=>{if(settled||!loaded||!config.required.every(n=>marks.has(n)))return;settled=true;complete=true;clearTimeout(timer);content.forEach((n,i)=>n.inert=inertBefore[i]);panel.hidden=true;};
- window.EBLStartup={mark(name){marks.add(name);ready();},fail,get failed(){return failed;},get complete(){return complete;}};
- document.getElementById('startupReload').onclick=()=>{const url=new URL(location.href);url.searchParams.set('_sbl_reload',String(Date.now()));location.replace(url.href);};
- document.getElementById('startupBackup').onclick=()=>{
-  try{const raw=localStorage.getItem('ev3-block-lab-v1');if(raw===null){alert(en?'No autosaved project was found.':'自動保存された作品がありません。');return;}
-   const url=URL.createObjectURL(new Blob([raw],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='EBL-recovery.ev3lab';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  }catch{alert(en?'The autosaved project could not be read. Do not clear browser data.':'自動保存を読み取れませんでした。ブラウザーの保存データを消さないでください。');}
- };
- window.addEventListener('error',e=>{if(!settled)fail(e.error??Error(e.message??'Resource loading failed'));},true);
- window.addEventListener('unhandledrejection',e=>{if(!settled)fail(e.reason);});
- timer=setTimeout(()=>fail(Error('Startup timeout')),30000);
+ async function checkUpdate(){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),5000);
+  try{const response=await fetch(config.manifest,{cache:'no-store',signal:controller.signal});if(!response.ok)throw Error('Update check unavailable');const manifest=await response.json();if(typeof manifest.release!=='string')throw Error('Invalid update manifest');
+   if(manifest.release!==config.release){panel.hidden=false;panel.dataset.state='update';title.textContent=config.label+(en?' update':'の更新');status.textContent=config.desktop?(en?'The bundled files have changed. Save your work and reload the app.':'同梱ファイルが更新されています。作品を保存してから再読み込みしてください。'):(en?'A newer version is available. Save your work, then reload.':'新しい版があります。作品を保存してから再読み込みしてください。');actions.hidden=false;$('startupBackup').hidden=true;}
+  }catch(error){console.warn(config.label+' update check unavailable; the loaded version remains usable.',error);}finally{clearTimeout(timer);}
+ }
+ const finish=()=>{if(failed||complete||!loaded||!config.required.every(name=>marks.has(name)))return;complete=true;clearTimers();targets.forEach((n,i)=>n.inert=oldInert[i]);panel.hidden=true;void checkUpdate();};
+ const mark=name=>{marks.add(name);finish();};
+ window[config.api]={ready:()=>mark('app'),mark,fail,phase,get failed(){return failed;},get complete(){return complete;},media:config.media};
+ title.textContent=config.label+(en?' is preparing':'を準備しています');$('startupReload').textContent=en?'Reload':'再読み込み';$('startupBackup').textContent=en?'Download autosave':'自動保存の作品を取り出す';
+ $('startupReload').onclick=()=>{const url=new URL(location.href);url.searchParams.set(config.reloadKey,String(Date.now()));location.replace(url.href);};
+ $('startupBackup').onclick=()=>{try{const raw=localStorage.getItem(config.storageKey);if(raw===null){alert(en?'No autosaved project was found.':'自動保存された作品がありません。');return;}const url=URL.createObjectURL(new Blob([raw],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=config.recoveryFile;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch{alert(en?'Could not read the autosave. Do not clear browser data.':'自動保存を読み取れません。ブラウザーの保存データは消さないでください。');}};
+ window.addEventListener('error',event=>{if(!complete)fail(event.error??Error(event.message??'Resource failed'));},true);
+ window.addEventListener('unhandledrejection',event=>{if(!complete)fail(event.reason);});
+ slow=setTimeout(()=>{if(!failed&&!complete)status.textContent=(en?'Taking longer than usual: ':'準備に時間がかかっています：')+stage;},15000);
+ timeout=setTimeout(()=>fail(Error('Startup timeout')),60000);
  const load=entry=>new Promise((resolve,reject)=>{
   const element=document.createElement(entry.kind==='style'?'link':'script');
   if(entry.kind==='style'){element.rel='stylesheet';element.href=entry.url;}else{element.src=entry.url;if(entry.kind==='module')element.type='module';else element.async=false;}
   element.integrity=entry.integrity;element.crossOrigin='anonymous';element.onload=resolve;element.onerror=()=>reject(Error('Could not load '+entry.url));document.head.append(element);
  });
- (async()=>{
-  const manifest=await fetch(config.manifest,{cache:'no-store'});
-  if(!manifest.ok||(await manifest.json()).release!==config.release)throw Error('Release check failed. Reload for the latest version.');
-  // On an explicit retry refresh every module URL before starting, so imports
-  // cannot reuse a failed cached response. This does not touch localStorage.
-  if(new URL(location.href).searchParams.has('_sbl_reload')){
-   await Promise.all(config.refresh.map(async entry=>{const response=await fetch(entry.url,{cache:'reload',integrity:entry.integrity});if(!response.ok)throw Error('Refresh failed '+entry.url);await response.arrayBuffer();}));
-  }
-  for(const entry of config.entries){if(failed)return;await load(entry);}
-  loaded=true;ready();
-  // Module load can precede completion of top-level await. The ready handshake
-  // or watchdog, rather than the load event, decides startup completion.
- })().catch(fail);
+ (async()=>{for(const entry of config.entries){if(failed)return;phase(entry.label,entry.labelEn);await load(entry);}loaded=true;if(config.desktop&&!marks.has('desktop'))phase('Windows用の初期設定','Preparing Windows integration');finish();})().catch(fail);
 })();

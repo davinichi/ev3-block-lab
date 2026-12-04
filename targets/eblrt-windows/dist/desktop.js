@@ -1,6 +1,7 @@
 import {createCompletionSound} from './desktop-audio.js';
 import {verifyBinary} from './ev3rt-workbench.js';
 await import('./i18n-bootstrap.js?v=windows-speed1');
+globalThis.EBLStartup?.phase('Windows用の初期設定','Preparing Windows integration');
 if(!globalThis.EBLDesktop)throw Error('Windowsアプリから起動してください。');
 const $=id=>document.getElementById(id);
 document.body.classList.add('desktop-app');
@@ -32,7 +33,7 @@ const showDesktopTarget=()=>{
  $('manualDownload').title=rt?'EBL-RT最新版ガイド v0.34.6（基本ガイド）':'標準EBLのブロック命令マニュアル';
  $('manualHtml').href=manualBase+'.html';
 
- document.querySelector('.badge').textContent='Windows '+EBLDesktop.version+' / '+(rt?'EBL-RT':'EBL')+' 0.34.8 / 機能版15 / loop-speed1'+' / green1 / sensor-ready1 / language-switch1 / c-view1 / startup1';
+ document.querySelector('.badge').textContent='Windows '+EBLDesktop.version+' / '+(rt?'EBL-RT':'EBL')+' 0.34.9 / 機能版15 / loop-speed1'+' / green1 / sensor-ready1 / language-switch1 / c-view1 / startup2';
  if(!rt){$('targetDescription').textContent='Windows版の標準EV3モードは.rbf保存に対応しています。本体への標準転送はChrome／EdgeのEBLを使用してください。';$('panelTargetTitle').textContent='標準EV3用.rbfの保存';}
 };
 $('programTarget').addEventListener('change',showDesktopTarget);$('uiLanguage').addEventListener('change',showDesktopTarget);showDesktopTarget();

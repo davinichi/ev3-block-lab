@@ -1,6 +1,6 @@
 {
-  "revision": "2026-12-03-startup1",
-  "source": "4f0206bd08fbc157991851d251e4251e4c8ec4da",
-  "release": "51f5a10fcb3f1a33c1e66dce",
-  "binaryDownloads": "Get full and update ZIPs from the public evaluation page; runtime binaries and user-data are not included in source."
+  "revision": "2026-12-04-startup2",
+  "source": "f9517a7ce5a2c5ac944bf7c3484e7ace16c46ad5",
+  "release": "be6b21e3f590359d9814a94f",
+  "binaryDownloads": "Full and update ZIPs are on the public Windows evaluation page; runtime binaries and user-data are omitted from source."
 }

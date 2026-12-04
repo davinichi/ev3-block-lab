@@ -1,7 +1,7 @@
 {
-  "documentationRevision": "2026-12-03-startup1",
+  "documentationRevision": "2026-12-04-startup2",
   "eblrt": {
-    "application": "0.34.8-ev3rt.1",
+    "application": "0.34.9-ev3rt.1",
     "bridgeFeature": 15,
     "bridgeBuild": "2026-12-02-loop-speed1",
     "bridgeVariants": [
@@ -9,7 +9,7 @@
       "WSL containers"
     ],
     "windowsApplication": "0.3.6",
-    "windowsBuild": "2026-12-03-startup1",
+    "windowsBuild": "2026-12-04-startup2",
     "wslImage": "eblrt-wsl:20261202-feature15",
     "guide": "manual/EBLRT-Guide-v0.34.6.html",
     "rtOnlyConnectionUI": true,
@@ -49,8 +49,11 @@
     "hardwareTimingVerified": false
   },
   "startup": {
-    "revision": "startup1",
+    "revision": "startup2",
     "guide": "startup-guide.html",
-    "projectStorageUnchanged": true
+    "projectStorageUnchanged": true,
+    "updateCheckBlocksStartup": false,
+    "slowNoticeMs": 15000,
+    "timeoutMs": 60000
   }
 }
