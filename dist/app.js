@@ -1,4 +1,4 @@
-import {convertProject,isForeignProject,installInteropUI,installInteropBlocks} from './project-interop.js'; import {installNumericTextNormalization} from './numeric-text.js?v=fullwidth1'; import {installNotices} from './notices.js?v=hint-label1'; import {renderConnectionBadge} from './classroom-ui.js'; import {compile,EV3Connection,hex,programFileName,projectDirectory} from './ev3.js?v=brick-name-20261201'; import {inspectBlocks,createBlockLibrary,mergeBlockLibrary} from './library.js'; import {sensorReading} from './sensor-monitor.js'; import {DISPLAY_IMAGES,presetBitmap,rasterDisplayText} from './display.js';
+import {installClassroomFeatures} from './classroom-features.js'; import {convertProject,isForeignProject,installInteropUI,installInteropBlocks} from './project-interop.js'; import {installNumericTextNormalization} from './numeric-text.js?v=fullwidth1'; import {installNotices} from './notices.js?v=hint-label1'; import {renderConnectionBadge} from './classroom-ui.js'; import {compile,EV3Connection,hex,programFileName,projectDirectory} from './ev3.js?v=brick-name-20261201'; import {inspectBlocks,createBlockLibrary,mergeBlockLibrary} from './library.js'; import {sensorReading} from './sensor-monitor.js'; import {DISPLAY_IMAGES,presetBitmap,rasterDisplayText} from './display.js';
 if(globalThis.EBLStartup?.failed)throw Error('Startup cancelled. Reload.');
 // 画面とBlocklyを結び付ける入口。ブロック定義 → 中間データ → ev3.jsでRBF生成 → 接続・転送の順に処理する。
 // 外部ライブラリのdist/vendorは編集せず、独自ブロックと画面側の振る舞いをここに記述する。
@@ -9,7 +9,8 @@ const sampleActions=new Map();
 function sampleAction(id){if(!sampleActions.has(id))sampleActions.set(id,{});return sampleActions.get(id);}
 // 自動保存はこのブラウザのlocalStorageに1作品分を保存する。クラウドやGitHubへの保存ではない。
 const STORAGE='ev3-block-lab-v1';
-const VERSION='0.26.3';
+let classroom=null;
+const VERSION='0.27.0';
 document.querySelector('.badge').textContent=`PROTOTYPE ${VERSION}`;
 Blockly.Msg.PROCEDURES_DEFNORETURN_PROCEDURE=uiText('マイブロック');
 Blockly.Msg.PROCEDURES_DEFNORETURN_TITLE=uiText('定義');
@@ -819,9 +820,10 @@ function importMyBlockLibrary(data){
 }
 
 // 編集用保存形式（.ev3lab）。Blocklyの配置や未接続ブロックも含み、EV3用の.rbfとは用途が異なる。
-function project(){return {...(workspace.importedFrom?{importedFrom:workspace.importedFrom}:{}),format:'ev3-block-lab',version:1,appVersion:VERSION,name:$('programName').value,programName:$('programName').value,ev3ProjectName:$('ev3ProjectName').value,pairMode:$('pairMode').value,workspace:Blockly.serialization.workspaces.save(workspace)};}
+function project(){return {...(workspace.importedFrom?{importedFrom:workspace.importedFrom}:{}),...(workspace.mergedFrom?{mergedFrom:workspace.mergedFrom}:{}),format:'ev3-block-lab',version:1,appVersion:VERSION,name:$('programName').value,programName:$('programName').value,ev3ProjectName:$('ev3ProjectName').value,pairMode:$('pairMode').value,workspace:Blockly.serialization.workspaces.save(workspace)};}
 // 保存形式を確認して復元する。古い作品の保存先名・プログラム名がない場合は既定値を使う。
 function restore(data){
+ if(classroom&&!classroom.replacing)return classroom.replace(()=>restore(data),'作品ファイルを開く前');
   if(data?.format!=='ev3-block-lab' || data.version!==1 || !data.workspace?.blocks)throw Error('EV3 Block Labのプロジェクト（バージョン1）を選んでください。');
   inspectBlocks(data.workspace.blocks);
   const oldMovement=/\"type\":\s*\"ev3_(?:drive_|spin_|pivot_|steering_|tank)/.test(JSON.stringify(data.workspace))&&!JSON.stringify(data.workspace).includes('ev3_movement_setup');
@@ -833,7 +835,7 @@ function restore(data){
   $('ev3ProjectName').value=typeof data.ev3ProjectName==='string'?data.ev3ProjectName:'EV3Lab';
   $('programName').value=typeof data.programName==='string'?data.programName:'MyProgram';
   $('pairMode').value=['sync','feedback'].includes(data.pairMode)?data.pairMode:'independent';
-  workspace.importedFrom=data.importedFrom;workspace.updateImportRecovery?.();
+  workspace.mergedFrom=data.mergedFrom;workspace.importedFrom=data.importedFrom;workspace.updateImportRecovery?.();
   workspace.clearUndo();check();
   if(oldMovement)feedback('以前の作品です。「動きに使うモーター」を追加し、左右の配線を再確認してください。B+Cは自動設定しません。',true);
   return oldMovement;
@@ -841,7 +843,7 @@ function restore(data){
 // 復元中の一時状態は保存しない。容量不足などで失敗した場合は、ファイル保存を促す表示にする。
 function saveLocal(){
   if(loading||(globalThis.EBLStartup&&!globalThis.EBLStartup.complete))return;
-  try{localStorage.setItem(STORAGE,JSON.stringify(project()));$('saveState').textContent='✓ この端末に自動保存済み';}
+  try{localStorage.setItem(STORAGE,JSON.stringify(project()));classroom?.onSave();$('saveState').textContent='✓ この端末に自動保存済み';}
   catch{$('saveState').textContent='自動保存できません。「保存」でファイルを保存してください。';feedback('自動保存できません。「保存」でファイルを保存してください。',true,'save');}
 }
 function download(data,name,type='application/octet-stream'){
@@ -978,13 +980,7 @@ $('brickNameForm').onsubmit=async event=>{
  finally{busy=false;updateButtons();}
 };
 $('help').onclick=()=>$('helpDialog').showModal();
-$('newProject').onclick=()=>{
- if(workspace.getAllBlocks(false).length && !confirm(uiText('新しいプログラムを作ります。現在のプログラムが必要な場合は、先に「保存」してください。')))return;
- loading=true;
- try{Blockly.serialization.workspaces.load({blocks:{languageVersion:0,blocks:[{type:'ev3_start',x:30,y:35}]}},workspace);$('ev3ProjectName').value='EV3Lab';$('programName').value='MyProgram';workspace.clearUndo();}
- finally{loading=false;}
- savedPath='';dirty=false;check();saveLocal();feedback('新しいプログラムを作りました。マイブロックの読み込みもできます。');
-};
+$('newProject').onclick=()=>{try{classroom.replace(()=>restore({format:'ev3-block-lab',version:1,name:'MyProgram',programName:'MyProgram',ev3ProjectName:'EV3Lab',pairMode:'independent',workspace:{blocks:{languageVersion:0,blocks:[{type:'ev3_start',x:30,y:35}]}}}),'新しい作品を作る前');dirty=false;saveLocal();}catch(e){feedback(e.message,true,'save');}};
 $('exportMyBlocks').onclick=()=>{try{const library=exportMyBlockLibrary();download(JSON.stringify(library,null,2),'my-blocks.ev3blocks','application/json');feedback(library.definitions.length+'個のマイブロックを書き出しました。');}catch(e){feedback(e.message,true);}};
 $('importMyBlocks').onclick=()=>$('libraryFileInput').click();
 $('libraryFileInput').onchange=async e=>{
@@ -1210,7 +1206,7 @@ let pendingSample=null;
 async function openSelectedSample(id){
  const action=sampleActions.get(id)?.onclick;if(!action)return;
  const previousDirty=dirty;const picker=$('sampleSelect');picker.disabled=true;
- try{dirty=false;await action();}catch(error){dirty=previousDirty;feedback('サンプルを開けませんでした。'+error.message,true);}
+ try{await classroom.replace(async()=>{dirty=false;await action();workspace.mergedFrom=undefined;workspace.importedFrom=undefined;},'サンプルを開く前',{template:true});}catch(error){dirty=previousDirty;feedback('サンプルを開けませんでした。'+error.message,true);}
  finally{picker.disabled=false;}
 }
 $('sampleSelect').onchange=event=>{
@@ -1253,3 +1249,10 @@ globalThis.EBLi18n?.attach({
  },
  showError:message=>feedback(message,true)
 });
+
+globalThis.initializeEBLClassroom=()=>{
+const stockSamples=Object.fromEntries([...$('sampleSelect').options].filter(o=>o.value).map(o=>[o.value,{title:o.textContent}]));
+classroom=installClassroomFeatures({Blockly,workspace,document,storage:localStorage,getProject:project,
+ restoreRaw:p=>restore(p),download,notify:feedback,save:saveLocal,clearPending:()=>clearTimeout(saveTimer),builtins:stockSamples,openBuiltin:id=>openSelectedSample(id),isBusy:()=>busy,translate:uiText});
+
+};

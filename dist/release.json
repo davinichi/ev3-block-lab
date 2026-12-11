@@ -1,7 +1,10 @@
 {
-  "release": "be6b21e3f590359d9814a94f",
+  "release": "ec3e818fa4ff738575f4e392",
   "files": [
     "app.js",
+    "classroom-config.js",
+    "classroom-features.css",
+    "classroom-features.js",
     "classroom-ui.css",
     "classroom-ui.js",
     "data.js",
@@ -9,6 +12,7 @@
     "ev3.js",
     "i18n-bootstrap.js",
     "i18n.js",
+    "initial-view.js",
     "library.js",
     "locale-catalogs.js",
     "locale-en.js",
@@ -18,7 +22,11 @@
     "numeric-text.js",
     "parallel.js",
     "pid.js",
+    "project-history.js",
     "project-interop.js",
+    "project-merge.js",
+    "project-validation.js",
+    "sample-manager.js",
     "sensor-monitor.js",
     "style.css",
     "vendor/LICENSE",
@@ -41,6 +49,7 @@
     "vendor/media/quote0.png",
     "vendor/media/quote1.png",
     "vendor/media/resize-handle.svg",
-    "vendor/media/sprites.svg"
+    "vendor/media/sprites.svg",
+    "zip.js"
   ]
 }

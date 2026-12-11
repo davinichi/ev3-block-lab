@@ -1,6 +1,7 @@
 {
-  "revision": "2026-12-04-startup2",
-  "source": "f9517a7ce5a2c5ac944bf7c3484e7ace16c46ad5",
-  "release": "be6b21e3f590359d9814a94f",
-  "binaryDownloads": "Full and update ZIPs are on the public Windows evaluation page; runtime binaries and user-data are omitted from source."
+  "revision": "2026-12-11-classroom",
+  "source": "c21c7f4919c6bedaaca86cf344fe233697b6d5ee",
+  "release": "ec3e818fa4ff738575f4e392",
+  "binaryDownloads": "Full and update ZIPs are on the public Windows evaluation page; runtime binaries and user-data are omitted from source.",
+  "version": "0.27.0"
 }

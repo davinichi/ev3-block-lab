@@ -132,7 +132,7 @@ test('nested receive-all calls preserve destination references through library i
 
 test('sample picker protects edits on cancel, resets the selection, and permits repeated loading',async()=>{
  const c=editor();
- vm.runInContext(`let dirty=true,opened=0;function feedback(){};
+ vm.runInContext(`let dirty=true,opened=0;function feedback(){};classroom={replace:async action=>action()};
  $('sampleConfirmDialog').showModal=function(){this.open=true;};$('sampleConfirmDialog').close=function(){this.open=false;};$('sampleSelect').focus=()=>{};
  sampleAction('example').onclick=()=>{opened++;dirty=false;};`,c);
  vm.runInContext(app.slice(app.indexOf('// 選択後はプレースホルダーへ戻し')),c);

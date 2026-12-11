@@ -1,0 +1,13 @@
+{
+  "application": "EBL",
+  "version": "0.27.0",
+  "date": "2026-12-11",
+  "source_commit": "c21c7f4919c6bedaaca86cf344fe233697b6d5ee",
+  "release": "ec3e818fa4ff738575f4e392",
+  "tests": {
+    "passed": 375,
+    "failed": 0,
+    "skipped": 1
+  },
+  "scope": "Common classroom editor features; native hardware protocols unchanged."
+}
