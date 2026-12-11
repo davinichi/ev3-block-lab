@@ -1,3 +1,8 @@
+
+## SBL・EBL・NBL 機能比較（2026年12月11日）
+
+SBL 1.6.4／EBL 0.27.0／NBL 0.4.0。共通改善、機種固有の違い、アプリの実装差を区別した比較表です。[PDF](docs/blocklab-feature-comparison-2026-12-11.pdf) ／ [HTML](docs/blocklab-feature-comparison-2026-12-11.html) ／ [編集用Markdown](docs/blocklab-feature-comparison-2026-12-11.md)。
+
 ## EBL 0.27.0 共通改善（2026-12-11）
 
 作品の履歴・復元・削除、退避失敗時の保存確認、折りたたみ定義の削除防止、スタート中央表示、サンプル管理、作品集約を反映しました。既存作品を維持しています。Python見比べ・英語名編集は追加していません。

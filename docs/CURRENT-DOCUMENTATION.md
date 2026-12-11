@@ -1,3 +1,10 @@
+
+## SBL・EBL・NBL 機能比較（2026年12月11日）
+
+SBL 1.6.4／EBL 0.27.0／NBL 0.4.0。共通改善、機種固有の違い、アプリの実装差を区別した比較表です。[PDF](blocklab-feature-comparison-2026-12-11.pdf) ／ [HTML](blocklab-feature-comparison-2026-12-11.html) ／ [編集用Markdown](blocklab-feature-comparison-2026-12-11.md)。
+
+対象：通常版EBL Web。EBL-RT・Windows専用版は別資料です。
+
 ## 現行版と起動待ちの改善（2026-12-04）
 
 **EBL Web 0.26.3／EBL-RT Web 0.34.9-ev3rt.1／Windows 0.3.6 startup2**。以下の古い日付・版番号はその時点の履歴です。
