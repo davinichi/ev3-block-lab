@@ -1,3 +1,7 @@
+## JavaScript型チェックの段階導入（2026年12月12日）
+
+作品保存・履歴・接続管理にJSDocとTypeScriptによる開発時の検査を追加しました。JavaScript、作品形式、保存キー、動作と版番号は維持しています。[検査手順](docs/JAVASCRIPT-TYPECHECK.md) ／ [検証記録](docs/JS-TYPECHECK-VALIDATION.md) ／ [利用者向け説明](docs/typecheck-guide.html)。本体への再転送は不要です。
+
 
 ## SBL・EBL・NBL 機能比較（2026年12月11日）
 

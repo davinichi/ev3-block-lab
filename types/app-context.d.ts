@@ -1,0 +1,14 @@
+import type {Project, WorkspaceState} from './project-contracts.js';
+export const workspace: {importedFrom?: unknown; mergedFrom?: unknown};
+export const Blockly: {serialization:{workspaces:{save(workspace:object):WorkspaceState}}};
+export function $(id:string): HTMLElement & {value:string};
+export const VERSION: string;
+export let loading: boolean;
+export let startupComplete: boolean;
+export let autosaveFailed: boolean;
+export let savePending: boolean;
+export const STORAGE: string;
+export const storage: string;
+export const projectHistory: {checkpoint(project:Project):void};
+export const classroom: {onSave():void} | null;
+export function feedback(message:string,error?:boolean,where?:string):void;

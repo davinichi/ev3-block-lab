@@ -820,6 +820,7 @@ function importMyBlockLibrary(data){
 }
 
 // 編集用保存形式（.ev3lab）。Blocklyの配置や未接続ブロックも含み、EV3用の.rbfとは用途が異なる。
+/** @returns {import('../types/project-contracts.js').Project} */
 function project(){return {...(workspace.importedFrom?{importedFrom:workspace.importedFrom}:{}),...(workspace.mergedFrom?{mergedFrom:workspace.mergedFrom}:{}),format:'ev3-block-lab',version:1,appVersion:VERSION,name:$('programName').value,programName:$('programName').value,ev3ProjectName:$('ev3ProjectName').value,pairMode:$('pairMode').value,workspace:Blockly.serialization.workspaces.save(workspace)};}
 // 保存形式を確認して復元する。古い作品の保存先名・プログラム名がない場合は既定値を使う。
 function restore(data){

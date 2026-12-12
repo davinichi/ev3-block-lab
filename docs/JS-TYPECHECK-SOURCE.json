@@ -1,0 +1,8 @@
+{
+  "updated_on": "2026-12-12",
+  "site_source_commit": "00c2d192851f0c73d3cb197dce47f95c2b1ce695",
+  "release": "4fa7c0b9825f301a429f12a7",
+  "application": "EBL",
+  "scope": "JavaScript type checks for saved projects, history and connection management; runtime logic preserved",
+  "validation": "docs/JS-TYPECHECK-VALIDATION.md"
+}

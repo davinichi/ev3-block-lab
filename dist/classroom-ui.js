@@ -1,4 +1,6 @@
+// @ts-check
 // Presentation only: never opens a device or changes motor/transfer commands.
+/** @param {HTMLElement} node @param {Partial<import('../types/project-contracts.js').ConnectionState>} state @param {(text:string)=>string} translate */
 export function renderConnectionBadge(node,{connected=false,connecting=false},translate=x=>x){
  const pending=connecting&&!connected;
  node.classList.toggle('connected',connected);node.classList.toggle('connecting',pending);

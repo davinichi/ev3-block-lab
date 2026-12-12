@@ -928,10 +928,12 @@ function ev3HidReports(device){
 // 共通の送受信・照合処理に、BluetoothのストリームとUSBのHIDレポートを接続する。
 // platformを差し替えられる形にして、実機がない環境でも通信の試験を行えるようにする。
 export class EV3Connection {
+  /** @param {(message:string,detail?:string)=>void} log @param {(connected:boolean)=>void} changed @param {typeof globalThis} platform */
   constructor(log=()=>{},changed=()=>{},platform=globalThis){this.log=log;this.changed=changed;this.platform=platform;this.counter=0;this.pending=new Map();this.port=null;this.device=null;this.transport='bluetooth';this.closing=false;}
   get connected(){return !!(this.port||this.device) && !this.closing;}
   get chunkSize(){return this.transport==='usb'&&this.usbReports?Math.min(240,this.usbReports.outputSize-7,this.usbReports.inputSize-12):240;}
   // BluetoothはOSでペアリング済みのシリアルポートを、ユーザー操作で選択して開く。
+  /** @param {'bluetooth'|'usb'} transport */
   async connect(transport='bluetooth'){
     if(this.port||this.device)throw Error('接続中です。先に切断してください。');
     if(!['bluetooth','usb'].includes(transport))throw Error('接続方式を選んでください。');
@@ -943,7 +945,7 @@ export class EV3Connection {
     const port=await serial.requestPort();
     try {await port.open({baudRate:115200,bufferSize:4096});}catch(e){throw Error(`接続できませんでした。ほかのEV3アプリを閉じてください。${e.message}`);}
     this.transport='bluetooth';this.port=port; this.closing=false; this.framer=new Framer(f=>this.receive(f));
-    this.writer=port.writable.getWriter();this.reader=port.readable.getReader();
+    this.writer=/** @type {WritableStream<Uint8Array>} */ (port.writable).getWriter();this.reader=/** @type {ReadableStream<Uint8Array>} */ (port.readable).getReader();
     this.log('接続',JSON.stringify(port.getInfo()));
     this.pump=this.readLoop();this.changed(true);
   }
@@ -970,7 +972,7 @@ export class EV3Connection {
       }catch(e){this.log('エラー',e.message);this.fail(e);void this.close();}
     };
     this.usbDisconnect=event=>{if(event.device!==device||this.device!==device)return;this.fail(Error('USBケーブルの接続が切れました。挿し直して「接続する」を押してください。'));void this.close();};
-    device.addEventListener('inputreport',this.usbInput);hid.addEventListener('disconnect',this.usbDisconnect);
+    device.addEventListener('inputreport',/** @type {(event:HIDInputReportEvent)=>void} */ (this.usbInput));hid.addEventListener('disconnect',this.usbDisconnect);
     this.writer={write:async bytes=>{
       if(this.device!==device||this.closing)throw Error('USB接続が切れています。');
       if(bytes.length>reports.outputSize)throw Error('USB通信の上限を超えています。EV3の保存先名・プログラム名を短くしてください。');
@@ -980,6 +982,7 @@ export class EV3Connection {
     this.log('USB接続',JSON.stringify({name:device.productName??'EV3',inputBytes:reports.inputSize,outputBytes:reports.outputSize}));this.changed(true);
   }
   // 送信時の通番で待機中の要求と対応付ける。対応しない応答は次の要求へ流用しない。
+  /** @param {Uint8Array<ArrayBuffer>} frame */
   receive(frame){
     this.log('受信',hex(frame));
     const id=frame[2]+256*frame[3]; const p=this.pending.get(id);
@@ -987,16 +990,16 @@ export class EV3Connection {
   }
   fail(error){for(const p of this.pending.values()){clearTimeout(p.timer);p.reject(error);}this.pending.clear();}
   async readLoop(){
-    try {while(!this.closing){const {value,done}=await this.reader.read();if(done)break;this.framer.push(value);}}
+    try {while(!this.closing){const {value,done}=await /** @type {ReadableStreamDefaultReader<Uint8Array>} */ (this.reader).read();if(done)break;/** @type {Framer} */ (this.framer).push(value);}}
     catch(e){if(!this.closing)this.log('エラー',e.message);}
-    finally {this.reader.releaseLock();if(!this.closing){this.fail(Error('EV3との接続が切れました。接続し直してください。'));this.changed(false);queueMicrotask(()=>this.close());}}
+    finally {/** @type {ReadableStreamDefaultReader<Uint8Array>} */ (this.reader).releaseLock();if(!this.closing){this.fail(Error('EV3との接続が切れました。接続し直してください。'));this.changed(false);queueMicrotask(()=>this.close());}}
   }
   // 切断時は保留中の通信も失敗として解放する。USBのイベント登録、シリアルの読み書きロックも片付ける。
   async close(){
     if(this.closing)return;
     if(this.device){
       this.closing=true;const device=this.device;this.device=null;
-      device.removeEventListener('inputreport',this.usbInput);this.usbHid.removeEventListener('disconnect',this.usbDisconnect);
+      device.removeEventListener('inputreport',/** @type {(event:HIDInputReportEvent)=>void} */ (this.usbInput));/** @type {HID} */ (this.usbHid).removeEventListener('disconnect',/** @type {(event:HIDConnectionEvent)=>void} */ (this.usbDisconnect));
       this.fail(Error('USB接続を切断しました。'));this.writer=null;
       try{if(device.opened)await device.close();}catch(e){this.log('補足',e.message);}
       this.usbReports=null;this.usbHid=null;this.usbInput=null;this.usbDisconnect=null;
@@ -1005,11 +1008,12 @@ export class EV3Connection {
     if(!this.port)return;
     this.closing=true;const port=this.port;
     this.fail(Error('接続を切断しました。'));
-    try {await this.reader.cancel();await this.pump;}catch{}
-    try {this.writer.releaseLock();await port.close();}catch(e){this.log('補足',e.message);}
+    try {await /** @type {ReadableStreamDefaultReader<Uint8Array>} */ (this.reader).cancel();await this.pump;}catch{}
+    try {/** @type {WritableStreamDefaultWriter<Uint8Array>} */ (this.writer).releaseLock();await port.close();}catch(e){this.log('補足',e.message);}
     this.port=null;this.changed(false);this.log('切断','EV3本体から保存したプログラムを起動できます。');
   }
   // 同時通信は1件に限定する。待ち受けを先に登録してから送信し、即時応答の取りこぼしを防ぐ。
+  /** @param {number} type @param {number[]|Uint8Array<ArrayBuffer>} payload @param {number} timeout */
   async request(type,payload,timeout=10000){
     if(!this.connected)throw Error('先にEV3に接続してください。');
     if(this.pending.size)throw Error('通信中です。完了を待ってください。');
@@ -1019,11 +1023,12 @@ export class EV3Connection {
       this.pending.set(id,{resolve,reject,timer});
     });
     // Attach the rejection handler before writing, even if the browser write stalls.
-    const sending=Promise.resolve().then(()=>this.writer.write(bytes)).catch(e=>this.fail(e));
+    const sending=Promise.resolve().then(()=>/** @type {{write(bytes:Uint8Array):Promise<void>}} */ (this.writer).write(bytes)).catch(e=>this.fail(e));
     this.log('送信',hex(bytes));
     const result=await response;await sending;return result;
   }
   // ファイル操作用のシステムコマンド。応答種別・コマンド番号・許可したステータスをすべて確認する。
+  /** @param {number} cmd @param {number[]} args @param {number[]} allowed */
   async system(cmd,args=[],allowed=[0]){
     const f=await this.request(1,[cmd,...args]);
     if(f.length<7 || ![3,5].includes(f[4]) || f[5]!==cmd)throw Error('EV3の応答形式が一致しません。');
@@ -1046,6 +1051,7 @@ export class EV3Connection {
     this.log('完了音','照合完了後、660Hz→880Hzの短い完了音を送信しました。');
   }
   // 全バイト照合に成功してから完了音を送る。音の失敗とファイル保存の成功は分けて返す。
+  /** @param {Uint8Array<ArrayBuffer>} data @param {string} filename @param {(percent:number)=>void} onProgress @param {string} folder */
   async transferWithSignal(data,filename,onProgress,folder='EV3Lab'){
     const path=await this.transfer(data,filename,onProgress,folder);
     try{await this.signalTransferComplete();return {path,soundError:null};}
@@ -1061,6 +1067,7 @@ export class EV3Connection {
     this.log('角度読取',JSON.stringify(counts));return counts;
   }
   // 本体で即座に実行する命令。応答用の共有メモリサイズを指定し、USBの送信上限も事前確認する。
+  /** @param {number[]} code @param {number} globalBytes @param {number} timeout */
   async directCommand(code,globalBytes=0,timeout=3000){
     if(!Number.isInteger(globalBytes)||globalBytes<0||globalBytes>1023)throw Error('読み取りサイズが不正です。');
     const payload=[...u16(globalBytes),...code];
@@ -1082,6 +1089,7 @@ export class EV3Connection {
     if(end<0)throw Error('本体の名前を最後まで読み取れませんでした。EV3本体で名前を確認してください。');
     return new TextDecoder().decode(bytes.slice(0,end));
   }
+  /** @param {string} name */
   async setBrickName(name){
     // 授業で識別しやすい短い名前に限定し、制御文字や文字列終端の混入を防ぐ。
     if(typeof name!=='string'||!/^[A-Za-z0-9_-]{1,12}$/.test(name))throw Error('本体の名前は半角英数字・「-」「_」で1〜12文字にしてください。');
@@ -1101,11 +1109,13 @@ export class EV3Connection {
   async ensureProgramStopped(){
     if((await this.programStatus()).status!==0x40)throw Error('EV3でプログラムが実行中です。「実行を停止」または本体の戻るボタンで停止してから転送してください。');
   }
+  /** @param {string} path */
   programStartCode(path){
     if(!/^\.\.\/prjs\/[A-Za-z0-9_-]{1,31}\/[A-Za-z0-9_-]{1,31}\.rbf$/.test(path??''))throw Error('起動するプログラムの保存先が不正です。');
     // USER_SLOT=1; FILE(LOAD_IMAGE, slot, path, size, image), PROGRAM_START.
     return [0xc0,...constant(8),...constant(1),0x84,...zstr(path),...globalVar(0),...globalVar(4),0x03,...constant(1),...globalVar(0),...globalVar(4),...constant(0)];
   }
+  /** @param {string} path */
   async startProgram(path){
     const code=this.programStartCode(path);await this.ensureProgramStopped();
     await this.directCommand(code,8);
@@ -1113,6 +1123,7 @@ export class EV3Connection {
     this.log('起動',`${path} の起動命令をEV3が受け付けました。`);
   }
   // 転送・読み戻し照合が済んだパスだけを起動する。起動失敗時も照合済みパスを呼び出し元へ伝える。
+  /** @param {Uint8Array<ArrayBuffer>} data @param {string} filename @param {(percent:number)=>void} onProgress @param {string} folder */
   async transferAndRun(data,filename,onProgress,folder='EV3Lab'){
     const path=`${projectDirectory(folder)}/${filename}`,code=this.programStartCode(path);
     if(this.transport==='usb'&&this.usbReports&&code.length+7>this.usbReports.outputSize)throw Error('このUSB接続ではプロジェクト名とプログラム名を短くしてください。');
@@ -1146,6 +1157,7 @@ export class EV3Connection {
     const record=decodeTimingRecord(data,tag);this.log('停止時刻記録',JSON.stringify(record));return record;
   }
   // ファイルハンドルを取得して分割送信する。途中失敗時は可能ならハンドルを閉じる。
+  /** @param {string} path @param {Uint8Array} data @param {(percent:number)=>void} onProgress */
   async writeFile(path,data,onProgress=()=>{}){
     const first=await this.system(0x92,[...u32(data.length),...zstr(path)]);
     if(first.data.length!==1)throw Error('保存先ハンドルの応答が不正です。');
@@ -1160,7 +1172,9 @@ export class EV3Connection {
     }finally{if(!finished && this.connected)try{await this.system(0x98,[handle]);}catch{}}
   }
   // EOFまで読み戻し、宣言サイズとも照合する。ブロック境界ぴったりのサイズでも最後の読み取りでハンドルを閉じる。
+  /** @param {string} folder @param {string} file */
   async readCsv(folder,file){if((await this.programStatus()).status!==0x40)throw Error('ログの読み出し前に、EV3の実行を停止してください。');if(!/^[A-Za-z0-9_-]{1,31}$/.test(file??''))throw Error('CSVの名前は半角英数字・-・_で1〜31文字にしてください。');const bytes=await this.readFile(`${projectDirectory(folder)}/${file}.csv`,2*1024*1024);const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);if(!text.startsWith('time_s,item,value\r\n'))throw Error('EV3 Block LabのCSVログではありません。');return text;}
+  /** @param {string} path @param {number} maxSize */
   async readFile(path,maxSize=65536){
     const first=await this.system(0x94,[...u16(this.chunkSize),...zstr(path)],[0,8]);
     if(first.data.length<5)throw Error('読み戻しの応答が不正です。');
@@ -1181,6 +1195,7 @@ export class EV3Connection {
     return new Uint8Array(bytes);
   }
   // フォルダ作成 → ファイル送信 → 読み戻し → 全バイト比較を行う。送信完了だけでは成功扱いにしない。
+  /** @param {Uint8Array<ArrayBuffer>} data @param {string} filename @param {(percent:number)=>void} onProgress @param {string} folder */
   async transfer(data,filename,onProgress,folder='EV3Lab'){
     if(!/^[A-Za-z0-9_-]{1,31}\.rbf$/.test(filename))throw Error('本体用ファイル名が不正です。');
     const directoryPath=projectDirectory(folder);

@@ -1,3 +1,8 @@
+
+## JavaScript型チェックの段階導入（2026年12月12日）
+
+保存・履歴・接続管理に開発時の型検査を追加しました。EBL 0.27.0の作品形式・動作と画面操作は維持します。今回の更新による本体への再転送は不要です。[利用者向け説明](typecheck-guide.html) ／ [型検査の手順](JAVASCRIPT-TYPECHECK.md) ／ [検証記録](JS-TYPECHECK-VALIDATION.md)。
+
 [v0.26.0 共通作品読み込み追補付きマニュアル](manual-v0.26.0/README.md) ／ [操作・互換性・検証範囲](project-interop-20261128.md)
 
 # EV3 Block Lab マニュアル
@@ -56,7 +61,3 @@ The language selector also switches manual links. User-entered names remain unch
 - [v0.20.0 画面表示ガイド](manual-v0.20.0/EV3-Block-Lab-画面表示ガイド-v0.20.0.html)
 - [v0.19.0 モーター追加機能](manual-v0.19.0/README.md)
 - [v0.18.0 並行処理・イベント・メッセージ](manual-v0.18.0/README.md)
-
-## SBL・EBL・NBL 機能比較（2026年12月11日）
-
-SBL 1.6.4／EBL 0.27.0／NBL 0.4.0。共通改善、機種固有の違い、アプリの実装差を区別した比較表です。[PDF](blocklab-feature-comparison-2026-12-11.pdf) ／ [HTML](blocklab-feature-comparison-2026-12-11.html) ／ [編集用Markdown](blocklab-feature-comparison-2026-12-11.md)。

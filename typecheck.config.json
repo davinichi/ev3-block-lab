@@ -1,0 +1,89 @@
+{
+  "label": "EBL",
+  "browserTypes": [
+    "w3c-web-serial",
+    "w3c-web-hid"
+  ],
+  "files": [
+    "dist/project-history.js",
+    "dist/project-validation.js",
+    "dist/classroom-ui.js"
+  ],
+  "views": [
+    {
+      "name": "project-save",
+      "file": "dist/app.js",
+      "names": [
+        "project",
+        "saveLocal"
+      ],
+      "imports": [
+        {
+          "from": "../types/app-context.js",
+          "names": [
+            "workspace",
+            "Blockly",
+            "$",
+            "VERSION",
+            "loading",
+            "STORAGE",
+            "classroom",
+            "feedback",
+            "savePending"
+          ]
+        }
+      ],
+      "mutable": []
+    },
+    {
+      "name": "ev3-connection",
+      "file": "dist/ev3.js",
+      "names": [
+        "packet",
+        "Framer",
+        "statusNames",
+        "EV3_USB_FILTER",
+        "ev3HidReports",
+        "EV3Connection"
+      ],
+      "imports": [
+        {
+          "from": "./ev3.js",
+          "names": [
+            "u16",
+            "u32",
+            "zstr",
+            "constant",
+            "globalVar",
+            "local",
+            "OP",
+            "programFileName",
+            "projectDirectory",
+            "decodeTimingRecord",
+            "hex"
+          ]
+        }
+      ]
+    }
+  ],
+  "detectionCases": [
+    {
+      "label": "saved-project version",
+      "file": ".typecheck/views/project-save.check.js",
+      "find": "version:1",
+      "replace": "version:'1'"
+    },
+    {
+      "label": "history state",
+      "file": "dist/project-history.js",
+      "find": "write(s);",
+      "replace": "write('invalid-history');"
+    },
+    {
+      "label": "connection request",
+      "file": ".typecheck/views/ev3-connection.check.js",
+      "find": "this.request(1,",
+      "replace": "this.request('invalid-command',"
+    }
+  ]
+}

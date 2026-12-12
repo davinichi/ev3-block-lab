@@ -1,3 +1,5 @@
+// Type checking is a development check; no JavaScript is emitted.
+await import('./typecheck.mjs');
 import {readFile,writeFile,mkdir,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import path from 'node:path';
